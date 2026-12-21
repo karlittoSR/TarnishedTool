@@ -30,6 +30,9 @@ Upstream Tarnished Tool v1.2.1, v1.2.2, v1.2.3 and its later fixes (up to Decemb
 - The Settings tab's hotkey lists are shorter, so the whole tab fits in the window.
 
 ### Fixed
+- **No tab cuts off its content anymore.** The window has a fixed size, and the bottom of the tallest tabs was simply hidden: the button under Play Animation (Target), the last row of Menus (Utility), and Team Type (Advanced). A tab taller than the window now scrolls, with the mouse wheel anywhere over it. Travel, Enemies and Items keep stretching their lists to the window, and Enemies › General scrolls on its own. This is the default for every tab, including future ones. **(fork)**
+- **Advanced tab**: the Player Identity lists share the width instead of running off the right edge. The Param Patcher and Player Identity info badges no longer overlap their titles. The AI section no longer reserves an empty row. **(fork)**
+- **Settings tab**: the hotkey search box no longer covers the Advanced hotkey tab. **(fork)**
 - **Closing the tool now also turns off Malenia No HP Recovery and No GGR Heal on Load**, restoring the params they patch. Before, both stayed applied in the running game. **(fork)**
 - **Game speed is restored when the tool closes on the main menu.** Now that speed can be changed there, it could otherwise stay modified. **(fork)**
 - New hotkeys show readable names in their in-game notifications. **(fork)**

@@ -467,6 +467,13 @@ namespace TarnishedTool
 
         private void MainTabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            // Inner TabControls and ComboBoxes bubble their own SelectionChanged up to here.
+            if (ReferenceEquals(e.Source, MainTabControl)
+                && MainTabControl.Template?.FindName("PART_TabScroll", MainTabControl) is ScrollViewer tabScroll)
+            {
+                tabScroll.ScrollToTop();
+            }
+
             if (e.Source is TabControl && MainTabControl.SelectedItem is TabItem selectedTab)
             {
                 if (selectedTab.Header.ToString() == "Event")

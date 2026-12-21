@@ -26,7 +26,6 @@
                 BorderBrush="#333"
                 CornerRadius="3"
                 Margin="0,0,0,5">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="600">
             <DockPanel Margin="5">
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,0,0,0"
                             Visibility="{Binding IsTargetOptionsEnabled, Converter={StaticResource BoolToVis}}">
@@ -951,7 +950,6 @@
                     </StackPanel>
                 </StackPanel>
             </DockPanel>
-            </ScrollViewer>
         </Border>
     </Grid>
 </UserControl>

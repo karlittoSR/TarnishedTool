@@ -177,26 +177,25 @@
 
                 Padding="5">
             <StackPanel Grid.Row="2" Margin="5">
-                <TextBlock
-                    Text="Param Patcher"
-                    FontWeight="SemiBold"
-                    TextAlignment="Left" />
-                <Border Background="#3498db"
-                        CornerRadius="10"
-                        Width="12"
-                        Height="12"
-                        Margin="0,-15,400,0"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        ToolTip="Modify the game params temporarily, effects last until you restart the game or revert all values to default."
-                        ToolTipService.InitialShowDelay="100">
-                    <TextBlock Text="i"
-                               Foreground="White"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               FontWeight="Bold"
-                               FontSize="10" />
-                </Border>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Param Patcher"
+                               FontWeight="SemiBold" />
+                    <Border Background="#3498db"
+                            CornerRadius="10"
+                            Width="12"
+                            Height="12"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            ToolTip="Modify the game params temporarily, effects last until you restart the game or revert all values to default."
+                            ToolTipService.InitialShowDelay="100">
+                        <TextBlock Text="i"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontWeight="Bold"
+                                   FontSize="10" />
+                    </Border>
+                </StackPanel>
                 <Button Content="Initialize Param Patcher"
                         Command="{Binding OpenParamEditorCommand}"
                         VerticalAlignment="Center"
@@ -211,7 +210,6 @@
                 BorderThickness="1"
                 BorderBrush="#333"
                 CornerRadius="3"
-                Height="100"
 
                 Padding="5">
             <StackPanel Grid.Row="2" Margin="5">
@@ -220,7 +218,7 @@
                     FontWeight="SemiBold"
                     TextAlignment="Left" />
                 
-                <UniformGrid>
+                <UniformGrid Columns="2">
                     <Button Content="Character List"
                             Command="{Binding OpenAiWindowCommand}"
                             VerticalAlignment="Center"
@@ -303,66 +301,63 @@
                 BorderThickness="1"
                 BorderBrush="#333"
                 CornerRadius="3"
-                Height="155"
-
                 Padding="5">
             <StackPanel Grid.Row="3" Margin="5">
-                <TextBlock
-                    Text="Player Identity"
-                    FontWeight="SemiBold"
-                    TextAlignment="Left"
-                    Margin="0,0,0,5" />
-                
-                <Border Background="#3498db"
-                        CornerRadius="10"
-                        Width="12"
-                        Height="12"
-                        Margin="0,-23,400,0"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        ToolTip="In case you have issues where you can't interact with anything in your world, set all 3 to Host."
-                        ToolTipService.InitialShowDelay="100">
-                    <TextBlock Text="i"
-                               Foreground="White"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               FontWeight="Bold"
-                               FontSize="10" />
-                </Border>
-
-                <StackPanel Orientation="Vertical">
-                    <StackPanel Orientation="Horizontal">
-                        <StackPanel Orientation="Vertical">
-                            <TextBlock
-                                Text="PlayerGameData Character Type"
-                                TextAlignment="Left"
-                                Margin="0,0,0,5" />
-                            <ComboBox ItemsSource="{Binding ChrTypes}" DisplayMemberPath="Key"
-                                      SelectedValuePath="Value"
-                                      SelectedValue="{Binding SelectedChrType}" HorizontalAlignment="Left" Height="30"
-                                      Width="285" Margin="0,1,10,4" />
-                        </StackPanel>
-                        <StackPanel Orientation="Vertical">
-                            <TextBlock
-                                Text="Character Type"
-                                TextAlignment="Left"
-                                Margin="0,0,0,5" />
-                            <ComboBox ItemsSource="{Binding CharacterTypes}" DisplayMemberPath="Key"
-                                      SelectedValuePath="Value"
-                                      SelectedValue="{Binding SelectedCharacterType}" HorizontalAlignment="Left"
-                                      Height="30" Width="285" Margin="0,1,0,4" />
-                        </StackPanel>
-                    </StackPanel>
-                    <StackPanel Orientation="Vertical">
-                        <TextBlock
-                            Text="Team Type"
-                            TextAlignment="Left"
-                            Margin="0,0,0,5" />
-                        <ComboBox ItemsSource="{Binding TeamTypes}" DisplayMemberPath="Key" SelectedValuePath="Value"
-                                  SelectedValue="{Binding SelectedTeamType}" HorizontalAlignment="Left" Height="30"
-                                  Width="285" Margin="0,1,0,4" />
-                    </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                    <TextBlock Text="Player Identity"
+                               FontWeight="SemiBold" />
+                    <Border Background="#3498db"
+                            CornerRadius="10"
+                            Width="12"
+                            Height="12"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            ToolTip="In case you have issues where you can&apos;t interact with anything in your world, set all 3 to Host."
+                            ToolTipService.InitialShowDelay="100">
+                        <TextBlock Text="i"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontWeight="Bold"
+                                   FontSize="10" />
+                    </Border>
                 </StackPanel>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,5,0">
+                        <TextBlock Text="PlayerGameData Character Type"
+                                   Margin="0,0,0,5" />
+                        <ComboBox ItemsSource="{Binding ChrTypes}" DisplayMemberPath="Key"
+                                  SelectedValuePath="Value"
+                                  SelectedValue="{Binding SelectedChrType}"
+                                  Height="30" Margin="0,1,0,4" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="5,0,0,0">
+                        <TextBlock Text="Character Type"
+                                   Margin="0,0,0,5" />
+                        <ComboBox ItemsSource="{Binding CharacterTypes}" DisplayMemberPath="Key"
+                                  SelectedValuePath="Value"
+                                  SelectedValue="{Binding SelectedCharacterType}"
+                                  Height="30" Margin="0,1,0,4" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,5,0">
+                        <TextBlock Text="Team Type"
+                                   Margin="0,0,0,5" />
+                        <ComboBox ItemsSource="{Binding TeamTypes}" DisplayMemberPath="Key"
+                                  SelectedValuePath="Value"
+                                  SelectedValue="{Binding SelectedTeamType}"
+                                  Height="30" Margin="0,1,0,4" />
+                    </StackPanel>
+                </Grid>
             </StackPanel>
         </Border>
     </Grid>

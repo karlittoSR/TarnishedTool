@@ -15,7 +15,6 @@
         <xcad:BoolToVisibilityConverter x:Key="BoolToVis" />
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Margin="10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -833,5 +832,4 @@
                     
             </Border>
         </Grid>
-    </ScrollViewer>
 </UserControl>

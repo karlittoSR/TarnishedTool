@@ -2,6 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:TarnishedTool.Controls"
+        xmlns:converters="clr-namespace:TarnishedTool.Converters"
+        xmlns:utilities="clr-namespace:TarnishedTool.Utilities"
         Title="Tarnished Tool - Speedrun Edition"
         Height="720"
         Width="600"
@@ -11,7 +13,11 @@
         WindowStyle="None"
         AllowsTransparency="True"
         ResizeMode="NoResize">
-    
+
+    <Window.Resources>
+        <converters:ViewportFitToScrollBarVisibilityConverter x:Key="ViewportFitToScrollBarVisibility" />
+    </Window.Resources>
+
     <Grid Margin="0">
         <Grid.RowDefinitions>
             
@@ -63,7 +69,16 @@
                         <Grid DockPanel.Dock="Top">
                             <TabPanel IsItemsHost="True" HorizontalAlignment="Left" />
                         </Grid>
-                        <ContentPresenter ContentSource="SelectedContent" />
+                        <!-- The window cannot be resized, so a tab taller than it scrolls instead of
+                             being cut off. Tabs that stretch a list to the window opt out with
+                             utilities:ViewportFit.Mode="Fill" (see ViewportFit.cs). -->
+                        <ScrollViewer x:Name="PART_TabScroll"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="{Binding SelectedContent.(utilities:ViewportFit.Mode),
+                                          RelativeSource={RelativeSource TemplatedParent},
+                                          Converter={StaticResource ViewportFitToScrollBarVisibility}}">
+                            <ContentPresenter ContentSource="SelectedContent" />
+                        </ScrollViewer>
                     </DockPanel>
                 </ControlTemplate>
             </TabControl.Template>

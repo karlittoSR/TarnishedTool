@@ -220,8 +220,43 @@
 
                 <TabControl Margin="0,5,0,0"
                             Visibility="{Binding Hotkeys.IsOverlayActive, Converter={StaticResource InverseBoolToVisibility}}">
+                    <!-- The search box below is drawn over the header row, so the header row keeps a
+                         column free for it. Headers that do not fit wrap onto another line instead of
+                         sliding under the box. -->
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="TabControl">
+                            <Grid KeyboardNavigation.TabNavigation="Local">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TabPanel Grid.Row="0" Grid.Column="0"
+                                          IsItemsHost="True"
+                                          Panel.ZIndex="1"
+                                          Margin="2,2,2,0"
+                                          KeyboardNavigation.TabIndex="1" />
+                                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        Padding="{TemplateBinding Padding}"
+                                        KeyboardNavigation.TabIndex="2">
+                                    <ContentPresenter ContentSource="SelectedContent" />
+                                </Border>
+                            </Grid>
+                        </ControlTemplate>
+                    </TabControl.Template>
+                    <TabControl.ItemContainerStyle>
+                        <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                            <Setter Property="Padding" Value="7,5" />
+                        </Style>
+                    </TabControl.ItemContainerStyle>
 
-                    <TabItem Header="Player" Width="56">
+                    <TabItem Header="Player">
                         <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Player]}"
                                           Padding="5"
@@ -234,7 +269,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="Travel" Width="54">
+                    <TabItem Header="Travel">
                         <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Travel]}"
                                           Padding="5"
@@ -247,7 +282,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="Enemies" Width="67">
+                    <TabItem Header="Enemies">
                         <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Enemies]}"
                                           Padding="5"
@@ -260,7 +295,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="Target" Width="56">
+                    <TabItem Header="Target">
                         <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Target]}"
                                           Padding="5"
@@ -273,7 +308,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="Utility" Width="54">
+                    <TabItem Header="Utility">
                         <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Utility]}"
                                           Padding="5"
@@ -286,7 +321,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="Event" Width="53">
+                    <TabItem Header="Event">
                         <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Event]}"
                                           Padding="5"
@@ -299,7 +334,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="Items" Width="52">
+                    <TabItem Header="Items">
                         <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Items]}"
                                           Padding="5"
@@ -312,7 +347,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="Advanced" Width="76">
+                    <TabItem Header="Advanced">
                         <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Advanced]}"
                                           Padding="5"
