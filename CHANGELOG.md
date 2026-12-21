@@ -2,6 +2,49 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.5.1] - 2026-12-21
+
+Upstream Tarnished Tool v1.2.1, v1.2.2, v1.2.3 and its later fixes (up to December 15, 2026) merged into the fork. Everything below comes from [borgCode/TarnishedTool](https://github.com/borgCode/TarnishedTool) unless marked **(fork)**. The Speedrun Edition features are unchanged.
+
+### Added
+- **Elden Ring 1.17.1 and 1.17.2 are supported builds**, with full address tables. A build newer than any known table is now treated as 1.17.2.
+- **Phase Transition** (Target tab): buttons, plus a **Trigger Next Phase** hotkey, that move the main base-game and DLC bosses into their next phase. Some bosses play the transition at once; others wait for the point where the game would trigger it, to stay close to vanilla.
+- **Play Animation** (Target tab): forces an animation ID onto the locked-on target. Bindable to a hotkey.
+- **Malenia No HP Recovery**: stops Malenia from healing when her attacks connect (Enemies tab). Bindable to a hotkey.
+- **No Forced Save** (Settings tab): stops the forced save after "Press any button" from writing to the save file. Enable it if your save file is read-only, to avoid the Corrupted Save error.
+- **Death Counter** (Player tab).
+- **Fuzzy item search**, with extra aliases for common item names.
+- **Unlock All Map Landmarks** (Event tab).
+- **Import Custom Param Entries** in the Param Patcher (Advanced tab).
+- **Character List**: shows the current animation and searches by EntityId and NpcParam/ThinkParam.
+- **String Indexed Numbers** in the AI Viewer overlay.
+- **Leda first-encounter revive**.
+- Hotkeys for **No GGR Heal on Load** and **Break Nearby Objects**.
+
+### Changed
+- **Game Speed and the FPS cap can be set from the main menu**, without loading into the world first. Their hotkeys need the game to be attached.
+- The Target tab uses upstream's more compact layout. The fork's **Show DPS**, **Auto** force acts and **Show Acts Overlay** controls keep their places in it. **(fork)**
+- **The Settings options row and the Utility tab's toggle row now wrap onto a second line** instead of running off the edge of the window. **(fork)**
+- Target stats refresh all the time, which fixes values that stopped updating on some entities.
+- The Event Logger is renamed **Event Flag Logger**.
+- The Settings tab's hotkey lists are shorter, so the whole tab fits in the window.
+
+### Fixed
+- **Closing the tool now also turns off Malenia No HP Recovery and No GGR Heal on Load**, restoring the params they patch. Before, both stayed applied in the running game. **(fork)**
+- **Game speed is restored when the tool closes on the main menu.** Now that speed can be changed there, it could otherwise stay modified. **(fork)**
+- New hotkeys show readable names in their in-game notifications. **(fork)**
+- The Settings tab no longer shows the **Activate On Launch** button twice. **(fork)**
+- **The Character List crashed the tool** on 1.17.2 because of changed offsets.
+- Boss revives, and the end offset of the character list.
+- **No Menu Delay** works properly again.
+- **Activate on Launch**.
+- **No Damage** (Enemies tab) did not affect Rykard's percentage damage from Serpent-Hunter.
+- The custom warp list did not clear, and warp hotkeys could crash the game when used at the wrong moment.
+- Warp and revive positions for the Valiant Gargoyles.
+- Standard damage in Attack Info.
+- The Hippopotamus first-encounter revive, and several item-name typos.
+- The Settings tab's hotkey section cut some options off.
+
 ## [v1.5.0] - 2026-08-29
 
 Upstream Tarnished Tool v1.1.0, v1.1.1 and V1.2.0 merged into the fork — everything below comes from [borgCode/TarnishedTool](https://github.com/borgCode/TarnishedTool) unless stated otherwise. The Speedrun Edition features are unchanged.

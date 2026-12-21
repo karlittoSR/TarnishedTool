@@ -5,7 +5,7 @@
 
 <p>A fork of <a href="https://github.com/borgCode/TarnishedTool">Tarnished Tool</a> by borgCode, tailored for speedrun session workflow. Adds clean session management, richer in-game hotkey feedback, and quality-of-life improvements for runners.</p>
 
-<p>Synced with upstream <b>V1.2.0</b> — every base-tool feature and fix is included, on top of the Speedrun Edition additions below.</p>
+<p>Synced with upstream <b>V1.2.3</b> and its later fixes up to December 2026 — every base-tool feature and fix is included, on top of the Speedrun Edition additions below.</p>
 
 [![Latest Release](https://img.shields.io/github/v/release/karlittoSR/TarnishedTool.svg)](https://github.com/karlittoSR/TarnishedTool/releases/latest)
 
@@ -20,12 +20,12 @@
 This fork focuses on reliability and workflow improvements for speedrunners: safer session cleanup, predictable hotkey behavior, and small utilities that make practice and runs easier.
 
 ### Clean Session Management
-* **Closing the tool** (red X / Alt+F4) resets the Player, Travel, Enemy, Target and Utility toggles, uninstalls all hooks, frees the code cave and releases the game process, leaving the game in a vanilla state ready for a run.
-* Nothing ever blocks the tool from closing. When the game sits on the main menu the world pointers are null, so toggle values are not written back — hooks, the code cave and the loading-screen title are still restored, and the process handle is released.
-* The **Settings tab** options are the exception: No Menu Delay, No Quit Out Message, Stutter Fix, Disable Achievements and Mute Music are saved preferences, re-applied at every game load and left in place when the tool closes. Restart the game to clear them.
+* **Closing the tool** (red X / Alt+F4) resets the Player, Travel, Enemy, Target and Utility toggles — Malenia No HP Recovery and No GGR Heal on Load included — uninstalls all hooks, frees the code cave and releases the game process, leaving the game in a vanilla state ready for a run.
+* Nothing ever blocks the tool from closing. When the game sits on the main menu the world pointers are null, so toggle values are not written back — game speed is still restored, since it is a global value you can change from the main menu, and hooks, the code cave and the loading-screen title are still restored, and the process handle is released.
+* The **Settings tab** options are the exception: No Menu Delay, No Quit Out Message, No Forced Save, Stutter Fix, Disable Achievements and Mute Music are saved preferences, re-applied at every game load and left in place when the tool closes. Restart the game to clear them.
 
 ### Game Version Handling
-* **Elden Ring 1.17 (`2.7.0.0`) is supported** by a full address table, from upstream V1.2.0.
+* **Elden Ring 1.17, 1.17.1 and 1.17.2 (`2.7.0.0`–`2.7.2.0`) are supported** by full address tables from upstream. An unknown newer build is treated as the latest known one.
 * When Elden Ring updates before the tool has an address table for the new build, addresses are located by **pattern scan** instead, and the tool keeps working.
 * Features whose addresses cannot be located on that build are **greyed out** rather than silently doing nothing, and nothing the tool cannot resolve is ever called — an unresolved address used to mean a game crash.
 * Every attach writes a full address report to `%APPDATA%\TarnishedTool\diagnostics.log`, and the "new game version" notice appears once per game build.
@@ -92,34 +92,38 @@ This tool offers plenty of features such as:
 * Forcing Elden beast to do Elden Stars with specific follow ups.
 * Disabling Rykard's Mega attack.
 * Disable Ai / Enemies no Death and more
-* Boss Revives (with the option to revive back to first encounter)
+* Boss Revives (with the option to revive back to first encounter, Leda included)
+* Phase Transition buttons and a hotkey to trigger the next phase of the main base-game and DLC bosses.
+* Malenia No HP Recovery on hits.
 * No Godrick's Great Rune healing / FP restoration on load.
 * Many options for the locked on target.
 * Warping out of uncleared dungeons / during combat.
 * Adjusting Game Speed, and speeding the game up while buffing (Speedy Buffing, with an option to allow it in combat).
 * Adjusting FPS Cap.
 * Editing HP and FP directly.
+* Death Counter.
 * Damage multiplier, with separate outgoing and incoming factors.
 * Disable Cutscenes, no menu delay, and no quitout message.
+* No Forced Save, for players who set their save file to read-only.
 * No Clip (works with keyboard and mouse)
 * Free Cam.
 * Rendering Settings such as: Hitbox View, Event view, Sound view, Ragdolls, High/Low Hit, Map Tiles, and more.
 * Opening various menus and shops from anywhere.
 * Applying / Remove Special Effects as well as seeing active Special Effects on player
-* Item Spawn / Mass Spawn / Item preset creation (With the ability to spawn a loadout or a weapon on game start)
+* Item Spawn / Mass Spawn / Item preset creation (With the ability to spawn a loadout or a weapon on game start), with fuzzy item search.
 * Changing Weather & Day Time.
 * Event Flags checking, activating, and deactivating.
 * Unlocking All Affinites, and picking exactly which Gestures to unlock.
-* Unlocking Summoning Pools and Colosseums.
+* Unlocking Summoning Pools, Colosseums and all map landmarks.
 * Breaking nearby objects.
 * Useful flag scripts like skipping Metyr's Questline, deactivating the snowfield mausoleum, and toggling the DLC clear flag.
-* Events Logger.
+* Event Flag Logger.
 * Applying / Removing and seeing the Player's Active SpEffects.
-* Param Patcher.
+* Param Patcher, with import of custom param entries.
 * Player Identity (PlayerGameData character type, character type and team type) for when nothing in the world can be interacted with.
 * Tarnished Pack items and param entries, with the horse skins flagged to avoid an online ban.
-* Character List (NpcManager) with features such as warping to the selected entity, AI Viewer and AI Script injections.
-* Debug features such as animation IDs (both player and enemies) and Enemy Acts.
+* Character List (NpcManager) with features such as warping to the selected entity, current animation, search by EntityId and NpcParam/ThinkParam, AI Viewer (with String Indexed Numbers) and AI Script injections.
+* Debug features such as animation IDs (both player and enemies), Enemy Acts, and forcing an animation onto the target (Play Animation).
 * Logo Skip.
 * Stutter Fix / Disable Achievements options.
 
