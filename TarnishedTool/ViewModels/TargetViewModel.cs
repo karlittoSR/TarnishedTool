@@ -55,6 +55,18 @@ namespace TarnishedTool.ViewModels
         private int? _autoForceActSequenceThinkParamId;
         private nint _autoForceActSequenceLastAppliedChrIns;
 
+        private readonly IChrInsService _chrInsService;
+        private bool _isAttached;
+
+        // The locked-on slot holds an address, and that instance is destroyed by a boss revive,
+        // a death or any reload. The EntityId identifies the same placed enemy across those, so
+        // the target can be found again without locking on. 0 when the target has none.
+        private uint _lastTargetEntityId;
+        private DateTime _nextReacquireAttempt = DateTime.MinValue;
+        private static readonly TimeSpan ReacquireInterval = TimeSpan.FromSeconds(1);
+
+        private bool _isDisableAllExceptTargetInstalled;
+
         public TargetViewModel(ITargetService targetService, IStateService stateService, IEnemyService enemyService,
             IAttackInfoService attackInfoService, HotkeyManager hotkeyManager, ISpEffectService spEffectService,
             IEmevdService emevdService, IGameTickService gameTickService, IAiWindowService aiWindowService,
@@ -74,6 +86,7 @@ namespace TarnishedTool.ViewModels
             _aiWindowService = aiWindowService;
             _notificationService = notificationService;
             _aiService = aiService;
+            _chrInsService = chrInsService;
             _phaseTransitionViewModel = new PhaseTransitionViewModel(targetService, emevdService, eventService,
                 chrInsService, spEffectService, aiService);
             RegisterHotkeys();
@@ -88,6 +101,7 @@ namespace TarnishedTool.ViewModels
             ShowDeathBlight = SettingsManager.Default.ResistancesShowDeathBlight;
             ShowCombatInfo = SettingsManager.Default.ResistancesShowCombatInfo;
 
+            stateService.Subscribe(State.Attached, () => _isAttached = true);
             stateService.Subscribe(State.Loaded, OnGameLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
             stateService.Subscribe(State.Detached, OnGameDetached);
@@ -143,7 +157,8 @@ namespace TarnishedTool.ViewModels
                 if (!SetProperty(ref _isTargetOptionsEnabled, value)) return;
                 if (value)
                 {
-                    _targetService.ToggleTargetHook(true);
+                    // Can be checked before the game runs: the hook goes in once a world is loaded.
+                    if (AreOptionsEnabled) _targetService.ToggleTargetHook(true);
                     _gameTickService.Subscribe(TargetTick);
                 }
                 else
@@ -161,7 +176,7 @@ namespace TarnishedTool.ViewModels
                     IsNoStaggerEnabled = false;
                     IsDrawCritViewEnabled = false;
                     IsDrawBackstabViewEnabled = false;
-                    _targetService.ToggleTargetHook(false);
+                    if (AreOptionsEnabled) _targetService.ToggleTargetHook(false);
                 }
 
                 RefreshResistancesWindow();
@@ -600,7 +615,7 @@ namespace TarnishedTool.ViewModels
             get => _isFreezeAiEnabled;
             set
             {
-                if (SetProperty(ref _isFreezeAiEnabled, value))
+                if (SetProperty(ref _isFreezeAiEnabled, value) && CanWriteTarget)
                 {
                     _targetService.ToggleTargetAi(_isFreezeAiEnabled);
                 }
@@ -614,7 +629,7 @@ namespace TarnishedTool.ViewModels
             get => _isNoAttackEnabled;
             set
             {
-                if (SetProperty(ref _isNoAttackEnabled, value))
+                if (SetProperty(ref _isNoAttackEnabled, value) && CanWriteTarget)
                 {
                     _targetService.ToggleNoAttack(_isNoAttackEnabled);
                 }
@@ -628,7 +643,7 @@ namespace TarnishedTool.ViewModels
             get => _isNoMoveEnabled;
             set
             {
-                if (SetProperty(ref _isNoMoveEnabled, value))
+                if (SetProperty(ref _isNoMoveEnabled, value) && CanWriteTarget)
                 {
                     _targetService.ToggleNoMove(_isNoMoveEnabled);
                 }
@@ -643,6 +658,8 @@ namespace TarnishedTool.ViewModels
             set
             {
                 if (!SetProperty(ref _isRepeatActEnabled, value)) return;
+                // A patch of game code, so it only needs the process; re-applied on every load.
+                if (!_isAttached) return;
                 if (value)
                 {
                     StopManagedForceActSequence();
@@ -749,9 +766,9 @@ namespace TarnishedTool.ViewModels
             get => _isFreezeHealthEnabled;
             set
             {
-                SetProperty(ref _isFreezeHealthEnabled, value);
-                _targetService.ToggleTargetNoDamage(_isFreezeHealthEnabled);
-                _targetService.ToggleNoHeal(_isFreezeHealthEnabled);
+                if (!SetProperty(ref _isFreezeHealthEnabled, value)) return;
+                if (CanWriteTarget) _targetService.ToggleTargetNoDamage(_isFreezeHealthEnabled);
+                if (AreOptionsEnabled) _targetService.ToggleNoHeal(_isFreezeHealthEnabled);
             }
         }
 
@@ -792,7 +809,7 @@ namespace TarnishedTool.ViewModels
             set
             {
                 if (!SetProperty(ref _isTargetingViewEnabled, value)) return;
-                _targetService.ToggleTargetingView(_isTargetingViewEnabled);
+                if (CanWriteTarget) _targetService.ToggleTargetingView(_isTargetingViewEnabled);
             }
         }
 
@@ -804,7 +821,7 @@ namespace TarnishedTool.ViewModels
             set
             {
                 if (!SetProperty(ref _isNoStaggerEnabled, value)) return;
-                _targetService.ToggleNoStagger(_isNoStaggerEnabled);
+                if (AreOptionsEnabled) _targetService.ToggleNoStagger(_isNoStaggerEnabled);
             }
         }
 
@@ -816,7 +833,7 @@ namespace TarnishedTool.ViewModels
             set
             {
                 if (!SetProperty(ref _isDisableAllExceptTargetEnabled, value)) return;
-                _targetService.ToggleDisableAllExceptTarget(_isDisableAllExceptTargetEnabled);
+                SyncDisableAllExceptTargetHook();
             }
         }
 
@@ -903,7 +920,8 @@ namespace TarnishedTool.ViewModels
                     if (_isShowAttackInfoEnabled) OpenAttackInfoWindow();
                     else CloseAttackInfoWindow();
 
-                    _attackInfoService.ToggleAttackInfoHook(_isShowAttackInfoEnabled || _isShowDpsEnabled);
+                    if (AreOptionsEnabled)
+                        _attackInfoService.ToggleAttackInfoHook(_isShowAttackInfoEnabled || _isShowDpsEnabled);
                 }
             }
         }
@@ -922,7 +940,8 @@ namespace TarnishedTool.ViewModels
 
                     SettingsManager.Default.ShowDpsOverlay = value;
                     SettingsManager.Default.Save();
-                    _attackInfoService.ToggleAttackInfoHook(_isShowAttackInfoEnabled || _isShowDpsEnabled);
+                    if (AreOptionsEnabled)
+                        _attackInfoService.ToggleAttackInfoHook(_isShowAttackInfoEnabled || _isShowDpsEnabled);
                 }
             }
         }
@@ -951,7 +970,9 @@ namespace TarnishedTool.ViewModels
             {
                 if (SetProperty(ref _isShowAiInfoEnabled, value))
                 {
-                    if (_isShowAiInfoEnabled) OpenAiWindow();
+                    // The window belongs to one enemy instance: with no live target it opens
+                    // when one is locked on.
+                    if (_isShowAiInfoEnabled) { if (CanWriteTarget) OpenAiWindow(); }
                     else CloseTargetAiWindow();
                 }
             }
@@ -965,7 +986,7 @@ namespace TarnishedTool.ViewModels
             set
             {
                 if (!SetProperty(ref _isDrawCritViewEnabled, value)) return;
-                _targetService.SetDrawCritView(_isDrawCritViewEnabled);
+                if (CanWriteTarget) _targetService.SetDrawCritView(_isDrawCritViewEnabled);
             }
         }
 
@@ -977,7 +998,7 @@ namespace TarnishedTool.ViewModels
             set
             {
                 if (!SetProperty(ref _isDrawBackstabViewEnabled, value)) return;
-                _targetService.SetDrawBackstabView(_isDrawBackstabViewEnabled);
+                if (CanWriteTarget) _targetService.SetDrawBackstabView(_isDrawBackstabViewEnabled);
             }
         }
 
@@ -1019,6 +1040,7 @@ namespace TarnishedTool.ViewModels
         private void OnGameLoaded()
         {
             _attackInfoViewModel.ResetSession();
+            AreOptionsEnabled = true;
 
             if (IsTargetOptionsEnabled)
             {
@@ -1026,14 +1048,21 @@ namespace TarnishedTool.ViewModels
                 _gameTickService.Subscribe(TargetTick);
             }
 
-            _targetService.ToggleTargetAi(false);
-            AreOptionsEnabled = true;
+            // Options checked while no world was loaded, or kept across a reload or a game
+            // restart. The per-enemy ones are applied when a target is locked on.
+            if (_isNoStaggerEnabled) _targetService.ToggleNoStagger(true);
+            if (_isFreezeHealthEnabled) _targetService.ToggleNoHeal(true);
+            if (_isRepeatActEnabled) _targetService.ToggleRepeatAct(true);
 
-            if (SettingsManager.Default.ShowDpsOverlay)
+            if (SettingsManager.Default.ShowDpsOverlay && !_isShowDpsEnabled)
             {
                 _isShowDpsEnabled = true;
                 OnPropertyChanged(nameof(IsShowDpsEnabled));
                 OpenDpsOverlay();
+            }
+
+            if (_isShowAttackInfoEnabled || _isShowDpsEnabled)
+            {
                 _attackInfoService.ToggleAttackInfoHook(true);
                 _gameTickService.Subscribe(TargetTick);
             }
@@ -1044,19 +1073,30 @@ namespace TarnishedTool.ViewModels
             _gameTickService.Unsubscribe(TargetTick);
             StopManagedForceActSequence();
             LastAct = 0;
-            ForceAct = 0;
+            SyncForceAct(0);
             AreOptionsEnabled = false;
-            IsDisableAllExceptTargetEnabled = false;
-            _targetService.ToggleNoHeal(false);
             _enemyService.UnhookForceAct();
-            IsShowAiInfoEnabled = false;
+            ForgetTargetInstance();
         }
 
         private void OnGameDetached()
         {
-            IsTargetOptionsEnabled = false;
+            // Checkboxes are kept, so a game restart picks the same setup back up.
             _attackInfoViewModel.ResetSession();
             OnGameNotLoaded();
+            _isAttached = false;
+            _isDisableAllExceptTargetInstalled = false;
+        }
+
+        // A load screen destroys every enemy instance. Drop the address, so nothing is written
+        // through it once the memory is reused, but keep the EntityId to find the enemy again.
+        private void ForgetTargetInstance()
+        {
+            CloseTargetAiWindow();
+            _targetService.SetTargetChrIns(0);
+            _currentTargetChrIns = 0;
+            IsValidTarget = false;
+            SyncDisableAllExceptTargetHook();
         }
 
         private void RegisterHotkeys()
@@ -1077,7 +1117,7 @@ namespace TarnishedTool.ViewModels
                 _notificationService?.ShowNotification(HotkeyActions.ShowAllResistances);
             });
             _hotkeyManager.RegisterAction(HotkeyActions.FreezeTargetHp,
-                () => { ExecuteTargetAction(() => IsFreezeHealthEnabled = !IsFreezeHealthEnabled); _notificationService?.ShowNotification(HotkeyActions.FreezeTargetHp); });
+                () => { ExecuteOptionToggle(() => IsFreezeHealthEnabled = !IsFreezeHealthEnabled); _notificationService?.ShowNotification(HotkeyActions.FreezeTargetHp); });
             _hotkeyManager.RegisterAction(HotkeyActions.IncreaseTargetSpeed, () =>
                 { ExecuteTargetAction(() => SetSpeed(Math.Min(5, TargetSpeed + 0.25f))); _notificationService?.ShowNotification(HotkeyActions.IncreaseTargetSpeed); });
             _hotkeyManager.RegisterAction(HotkeyActions.DecreaseTargetSpeed, () =>
@@ -1102,15 +1142,15 @@ namespace TarnishedTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.SetForceActToZero, () =>
                 { ExecuteTargetAction(() => ForceAct = 0); _notificationService?.ShowNotification(HotkeyActions.SetForceActToZero); });
             _hotkeyManager.RegisterAction(HotkeyActions.DisableTargetAi,
-                () => { ExecuteTargetAction(() => IsFreezeAiEnabled = !IsFreezeAiEnabled); _notificationService?.ShowNotification(HotkeyActions.DisableTargetAi, IsFreezeAiEnabled); });
+                () => { ExecuteOptionToggle(() => IsFreezeAiEnabled = !IsFreezeAiEnabled); _notificationService?.ShowNotification(HotkeyActions.DisableTargetAi, IsFreezeAiEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.DisableAllExceptTargetAi,
-                () => { ExecuteTargetAction(() => IsDisableAllExceptTargetEnabled = !IsDisableAllExceptTargetEnabled); _notificationService?.ShowNotification(HotkeyActions.DisableAllExceptTargetAi, IsDisableAllExceptTargetEnabled); });
+                () => { ExecuteOptionToggle(() => IsDisableAllExceptTargetEnabled = !IsDisableAllExceptTargetEnabled); _notificationService?.ShowNotification(HotkeyActions.DisableAllExceptTargetAi, IsDisableAllExceptTargetEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.TargetNoStagger,
-                () => { ExecuteTargetAction(() => IsNoStaggerEnabled = !IsNoStaggerEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetNoStagger, IsNoStaggerEnabled); });
+                () => { ExecuteOptionToggle(() => IsNoStaggerEnabled = !IsNoStaggerEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetNoStagger, IsNoStaggerEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.TargetRepeatAct,
-                () => { ExecuteTargetAction(() => IsRepeatActEnabled = !IsRepeatActEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetRepeatAct, IsRepeatActEnabled); });
+                () => { ExecuteOptionToggle(() => IsRepeatActEnabled = !IsRepeatActEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetRepeatAct, IsRepeatActEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.TargetTargetingView,
-                () => { ExecuteTargetAction(() => IsTargetingViewEnabled = !IsTargetingViewEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetTargetingView, IsTargetingViewEnabled); });
+                () => { ExecuteOptionToggle(() => IsTargetingViewEnabled = !IsTargetingViewEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetTargetingView, IsTargetingViewEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.ShowAttackInfo,
                 () => { ExecuteWindowAction(() => IsShowAttackInfoEnabled = !IsShowAttackInfoEnabled); _notificationService?.ShowNotification(HotkeyActions.ShowAttackInfo, IsShowAttackInfoEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.ShowDps,
@@ -1122,9 +1162,9 @@ namespace TarnishedTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.ShowActsOverlay,
                 () => { ExecuteWindowAction(() => IsShowActsOverlayEnabled = !IsShowActsOverlayEnabled); _notificationService?.ShowNotification(HotkeyActions.ShowActsOverlay, IsShowActsOverlayEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.TargetNoMove,
-                () => { ExecuteTargetAction(() => IsNoMoveEnabled = !IsNoMoveEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetNoMove, IsNoMoveEnabled); });
+                () => { ExecuteOptionToggle(() => IsNoMoveEnabled = !IsNoMoveEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetNoMove, IsNoMoveEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.TargetNoAttack,
-                () => { ExecuteTargetAction(() => IsNoAttackEnabled = !IsNoAttackEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetNoAttack, IsNoAttackEnabled); });
+                () => { ExecuteOptionToggle(() => IsNoAttackEnabled = !IsNoAttackEnabled); _notificationService?.ShowNotification(HotkeyActions.TargetNoAttack, IsNoAttackEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.PopoutResistances,
                 () => { ExecuteWindowAction(() => IsResistancesWindowOpen = !IsResistancesWindowOpen); _notificationService?.ShowNotification(HotkeyActions.PopoutResistances); });
             _hotkeyManager.RegisterAction(HotkeyActions.ForceActSequence,
@@ -1175,6 +1215,13 @@ namespace TarnishedTool.ViewModels
             }
 
             action();
+        }
+
+        // Options do not need a target: they are remembered and applied when one is locked on.
+        private void ExecuteOptionToggle(Action toggle)
+        {
+            if (!IsTargetOptionsEnabled) IsTargetOptionsEnabled = true;
+            toggle();
         }
 
         private bool EnsureValidTarget() => IsValidTarget || IsTargetValid();
@@ -1251,17 +1298,27 @@ namespace TarnishedTool.ViewModels
 
         private void TargetTick()
         {
-            if (!IsTargetValid())
+            nint chrIns = _targetService.GetTargetChrIns();
+
+            // Same address but another enemy: the instance was freed and the memory reused.
+            bool isReused = chrIns != 0 && chrIns == _currentTargetChrIns && _lastTargetEntityId != 0
+                            && _targetService.GetEntityId() != _lastTargetEntityId;
+
+            if (isReused || !IsTargetValid())
             {
+                // The panels keep the last values they showed.
                 IsValidTarget = false;
                 _isAutoForceActSequenceArmed = true;
+                SyncDisableAllExceptTargetHook();
+                TryReacquireLastTarget();
                 return;
             }
 
             IsValidTarget = true;
-            nint chrIns = _targetService.GetTargetChrIns();
             if (chrIns != _currentTargetChrIns)
             {
+                ReleaseTarget(_currentTargetChrIns);
+                _lastTargetEntityId = _targetService.GetEntityId();
                 _isAutoForceActSequenceArmed = true;
                 _actHistPrev0 = 0;
                 _actHistPrev1 = 0;
@@ -1278,25 +1335,26 @@ namespace TarnishedTool.ViewModels
                 Console.WriteLine($@"Locked on target chrIns: 0x{(long)chrIns:X} AiThink: 0x{(long)aiThink:X}");
 
 #endif
-                IsFreezeAiEnabled = _targetService.IsAiDisabled();
-                IsTargetingViewEnabled = _targetService.IsTargetViewEnabled();
-                IsNoMoveEnabled = _targetService.IsNoMoveEnabled();
-                IsNoAttackEnabled = _targetService.IsNoAttackEnabled();
                 _phaseTransitionViewModel.OnTargetChanged(_targetService.GetNpcParamId());
 
                 SyncRepeatAct(_targetService.IsTargetRepeating());
                 SyncForceAct(_targetService.GetForceAct());
 
-                IsFreezeHealthEnabled = _targetService.IsNoDamageEnabled();
-                _targetService.ToggleNoHeal(IsFreezeHealthEnabled);
+                ApplyOptionsToTarget();
 
-                if (IsShowAiInfoEnabled) UpdateAiWindow(_currentTargetChrIns, chrIns);
-                IsDrawCritViewEnabled = _targetService.IsDrawCritViewEnabled();
-                IsDrawBackstabViewEnabled = _targetService.IsDrawBackstabViewEnabled();
+                if (IsShowAiInfoEnabled)
+                {
+                    if (_currentTargetChrIns != 0 && _aiWindowService.HasAiWindow(_currentTargetChrIns))
+                        UpdateAiWindow(_currentTargetChrIns, chrIns);
+                    else
+                        _aiWindowService.OpenAiWindow(CreateChrInsEntry(chrIns), activate: false);
+                }
 
                 _currentTargetChrIns = chrIns;
                 RefreshResistancesWindow();
             }
+
+            SyncDisableAllExceptTargetHook();
 
             ApplyAutoForceActSequence(chrIns);
 
@@ -1346,6 +1404,70 @@ namespace TarnishedTool.ViewModels
                 _spEffectViewModel.RefreshEffects(spEffects);
             }
         }
+
+        // Per-target options follow the target: the checkboxes say what is wanted, and whatever
+        // is locked on (or found again after a reload) gets it. Options that are off leave the
+        // enemy untouched, so the Enemies tab's own flags are never undone from here.
+        private void ApplyOptionsToTarget()
+        {
+            if (_isFreezeAiEnabled) _targetService.ToggleTargetAi(true);
+            if (_isNoAttackEnabled) _targetService.ToggleNoAttack(true);
+            if (_isNoMoveEnabled) _targetService.ToggleNoMove(true);
+            if (_isTargetingViewEnabled) _targetService.ToggleTargetingView(true);
+            if (_isFreezeHealthEnabled) _targetService.ToggleTargetNoDamage(true);
+            if (_isDrawCritViewEnabled) _targetService.SetDrawCritView(true);
+            if (_isDrawBackstabViewEnabled) _targetService.SetDrawBackstabView(true);
+        }
+
+        // The previous target goes back to normal, if it still exists. Called before
+        // _lastTargetEntityId moves on, so it still names that enemy: an address reused by
+        // another character is left alone.
+        private void ReleaseTarget(nint chrIns)
+        {
+            if (chrIns == 0 || !_chrInsService.GetNearbyChrInsEntries().Exists(e => e.ChrIns == chrIns)) return;
+            if (_lastTargetEntityId != 0 && _chrInsService.GetEntityId(chrIns) != _lastTargetEntityId) return;
+
+            if (_isFreezeAiEnabled) _chrInsService.ToggleTargetAi(chrIns, false);
+            if (_isNoAttackEnabled) _chrInsService.ToggleNoAttack(chrIns, false);
+            if (_isNoMoveEnabled) _chrInsService.ToggleNoMove(chrIns, false);
+            if (_isTargetingViewEnabled) _chrInsService.ToggleTargetView(chrIns, false);
+            if (_isFreezeHealthEnabled) _chrInsService.ToggleNoDamage(chrIns, false);
+            if (_isDrawCritViewEnabled) _chrInsService.SetDrawCritView(chrIns, false);
+            if (_isDrawBackstabViewEnabled) _chrInsService.SetDrawBackstabView(chrIns, false);
+        }
+
+        // Points the locked-on slot back at the last target once it exists again (boss revive,
+        // reload, respawn). The next tick then treats it as a new target and applies the options.
+        private void TryReacquireLastTarget()
+        {
+            if (_lastTargetEntityId == 0 || !AreOptionsEnabled) return;
+
+            var now = DateTime.UtcNow;
+            if (now < _nextReacquireAttempt) return;
+            _nextReacquireAttempt = now + ReacquireInterval;
+
+            foreach (var entry in _chrInsService.GetNearbyChrInsEntries())
+            {
+                if (_chrInsService.GetEntityId(entry.ChrIns) != _lastTargetEntityId) continue;
+                if (_chrInsService.GetMaxHp(entry.ChrIns) <= 0) continue;
+
+                _targetService.SetTargetChrIns(entry.ChrIns);
+                return;
+            }
+        }
+
+        // With no live target this hook would compare every enemy against an empty or stale slot
+        // and freeze them all, so it is only in place while the target is live.
+        private void SyncDisableAllExceptTargetHook()
+        {
+            bool shouldBeInstalled = _isDisableAllExceptTargetEnabled && CanWriteTarget;
+            if (shouldBeInstalled == _isDisableAllExceptTargetInstalled) return;
+
+            _targetService.ToggleDisableAllExceptTarget(shouldBeInstalled);
+            _isDisableAllExceptTargetInstalled = shouldBeInstalled;
+        }
+
+        private bool CanWriteTarget => AreOptionsEnabled && IsValidTarget;
 
         private void SyncForceAct(int forceAct) =>
             SetProperty(ref _forceAct, forceAct, nameof(ForceAct));

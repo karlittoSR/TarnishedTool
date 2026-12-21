@@ -10,6 +10,7 @@ public interface ITargetService
 {
     void ToggleTargetHook(bool isEnabled);
     nint GetTargetChrIns();
+    void SetTargetChrIns(nint chrIns);
     void SetHp(int hp);
     int GetCurrentHp();
     int GetMaxHp();

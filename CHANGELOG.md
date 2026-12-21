@@ -25,6 +25,10 @@ Upstream Tarnished Tool v1.2.1, v1.2.2, v1.2.3 and its later fixes (up to Decemb
 - **Game Speed and the FPS cap can be set from the main menu**, without loading into the world first. Their hotkeys need the game to be attached.
 - The Target tab uses upstream's more compact layout. The fork's **Show DPS**, **Auto** force acts and **Show Acts Overlay** controls keep their places in it. **(fork)**
 - **The Settings options row and the Utility tab's toggle row now wrap onto a second line** instead of running off the edge of the window. **(fork)**
+- **Target options can be set up without a target, and even before the game is launched.** Enable Target Options and every checkbox under it are always available. The options are applied as soon as an enemy is locked on. The Target hotkeys work the same way and turn on Target Options by themselves. **(fork)**
+- **Target options follow the target.** Each newly locked-on enemy gets the options that are checked, and the previous one goes back to normal. Options that are off never touch the enemy, so flags set from the Enemies tab are left alone. **(fork)**
+- **The tool remembers the last target.** When it disappears (a boss revive, a death, a reload), the Defense, Resistances and target info panels keep their last values. As soon as the same enemy exists again, it becomes the target again on its own, with its options, without having to lock on. **(fork)**
+- **AI Info opens for the next target if it was checked without one**, and no longer takes the focus away from the game when it opens. **(fork)**
 - Target stats refresh all the time, which fixes values that stopped updating on some entities.
 - The Event Logger is renamed **Event Flag Logger**.
 - The Settings tab's hotkey lists are shorter, so the whole tab fits in the window.

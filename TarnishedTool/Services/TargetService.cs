@@ -43,6 +43,13 @@ namespace TarnishedTool.Services
         public nint GetTargetChrIns() =>
             memoryService.Read<nint>(CodeCaveOffsets.Base + CodeCaveOffsets.TargetPtr);
 
+        // The slot the lock-on hook fills. Writing it re-targets every target feature at once.
+        public void SetTargetChrIns(nint chrIns)
+        {
+            if (CodeCaveOffsets.Base == IntPtr.Zero) return;
+            memoryService.Write(CodeCaveOffsets.Base + CodeCaveOffsets.TargetPtr, chrIns);
+        }
+
         public void SetHp(int health) => chrInsService.SetHp(GetTargetChrIns(), health);
         public int GetCurrentHp() => chrInsService.GetCurrentHp(GetTargetChrIns());
         public int GetMaxHp() => chrInsService.GetMaxHp(GetTargetChrIns());

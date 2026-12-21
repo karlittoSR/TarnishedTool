@@ -47,19 +47,22 @@ public class AiWindowService : IAiWindowService
     }
 
     
-    public void OpenAiWindow(ChrInsEntry entry)
+    public bool HasAiWindow(nint chrIns) => _openAiWindows.ContainsKey(chrIns);
+
+    public void OpenAiWindow(ChrInsEntry entry, bool activate = true)
     {
         if (entry == null) return;
         var chrIns = entry.ChrIns;
 
         if (_openAiWindows.TryGetValue(chrIns, out var existing))
         {
-            existing.Activate();
+            if (activate) existing.Activate();
             return;
         }
 
         if (_openAiWindows.Count >= MaxAiWindows)
         {
+            if (!activate) return;
             MsgBox.Show("Only 3 AI windows can be open at once, close one to open another", "Too many AI windows");
             return;
         }
@@ -70,6 +73,7 @@ public class AiWindowService : IAiWindowService
         window.DataContext = vm;
         window.Closed += (_, _) => _openAiWindows.Remove(chrIns);
         _openAiWindows[chrIns] = window;
+        window.ShowActivated = activate;
         window.Show();
     }
 

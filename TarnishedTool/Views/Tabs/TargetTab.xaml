@@ -40,14 +40,7 @@
                     </Button>
                     <CheckBox Content="Disable All AI Besides Target"
                               Margin="0,0,10,0" IsChecked="{Binding IsDisableAllExceptTargetEnabled}"
-                              VerticalAlignment="Center">
-                        <CheckBox.IsEnabled>
-                            <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                <Binding Path="AreOptionsEnabled" />
-                                <Binding Path="IsValidTarget" />
-                            </MultiBinding>
-                        </CheckBox.IsEnabled>
-                    </CheckBox>
+                              VerticalAlignment="Center" />
                     <Button Content="Reset Position" Command="{Binding ResetPositionCommand}">
                         <Button.IsEnabled>
                             <MultiBinding Converter="{StaticResource BooleanAndConverter}">
@@ -249,15 +242,8 @@
                             </UniformGrid>
 
                             <CheckBox Grid.Column="1" Content="Freeze Health" Margin="10,0,0,0"
-                                      IsChecked="{Binding IsFreezeHealthEnabled}">
-                                <CheckBox.IsEnabled>
-                                    <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                        <Binding Path="AreOptionsEnabled" />
-                                        <Binding Path="IsValidTarget" />
-                                        <Binding Path="(utilities:FeatureSupport.IsFreezeHealthSupported)" />
-                                    </MultiBinding>
-                                </CheckBox.IsEnabled>
-                            </CheckBox>
+                                      IsChecked="{Binding IsFreezeHealthEnabled}"
+                                      IsEnabled="{Binding Path=(utilities:FeatureSupport.IsFreezeHealthSupported)}" />
                         </Grid>
                         <Grid Margin="0,-5,0,10">
                             <Grid.RowDefinitions>
@@ -746,133 +732,42 @@
 
 
                                 <CheckBox Grid.Row="0" Grid.Column="0" Content="Show Attack Info" Margin="0,2,0,2"
-                                          IsChecked="{Binding IsShowAttackInfoEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsShowAttackInfoEnabled}" />
 
 
                                 <CheckBox Grid.Row="1" Grid.Column="0" Content="Show DPS" Margin="0,2,0,2"
-                                          IsChecked="{Binding IsShowDpsEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsShowDpsEnabled}" />
 
                                 <CheckBox Grid.Row="2" Grid.Column="0" Content="Show Defenses" Margin="0,2,0,2"
-                                          IsChecked="{Binding IsShowDefensesEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsShowDefensesEnabled}" />
 
                                 <CheckBox Grid.Row="3" Grid.Column="0" Content="Show Active Special Effects"
                                           Margin="0,2,0,2"
-                                          IsChecked="{Binding IsShowSpEffectEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsShowSpEffectEnabled}" />
 
                                 <CheckBox Grid.Row="4" Grid.Column="0" Content="Show AI Info" Margin="0,2,0,2"
-                                          IsChecked="{Binding IsShowAiInfoEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsShowAiInfoEnabled}" />
 
                                 <CheckBox Grid.Row="5" Grid.Column="0" Content="Repeat Last Act" Margin="0,2,0,2"
-                                          IsChecked="{Binding IsRepeatActEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsRepeatActEnabled}" />
                                 <CheckBox Grid.Row="6" Grid.Column="0" Content="Draw Backstab" Margin="0,2,0,2"
-                                          IsChecked="{Binding IsDrawBackstabViewEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsDrawBackstabViewEnabled}" />
 
                                 <CheckBox Grid.Row="0" Grid.Column="1" Content="Disable AI" Margin="10,2,0,2"
-                                          IsChecked="{Binding IsFreezeAiEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsFreezeAiEnabled}" />
                                 <CheckBox Grid.Row="1" Grid.Column="1" Content="Targeting View" Margin="10,2,0,2"
-                                          IsChecked="{Binding IsTargetingViewEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsTargetingViewEnabled}" />
 
                                 <CheckBox Grid.Row="2" Grid.Column="1" Content="No Stagger" Margin="10,2,0,2"
-                                          IsChecked="{Binding IsNoStaggerEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsNoStaggerEnabled}" />
 
                                 <CheckBox Grid.Row="3" Grid.Column="1" Content="No Attack" Margin="10,2,0,2"
-                                          IsChecked="{Binding IsNoAttackEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsNoAttackEnabled}" />
 
                                 <CheckBox Grid.Row="4" Grid.Column="1" Content="No Move" Margin="10,2,0,2"
-                                          IsChecked="{Binding IsNoMoveEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsNoMoveEnabled}" />
                                 <CheckBox Grid.Row="5" Grid.Column="1" Content="Draw Stance Crit" Margin="10,2,0,2"
-                                          IsChecked="{Binding IsDrawCritViewEnabled}">
-                                    <CheckBox.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </CheckBox.IsEnabled>
-                                </CheckBox>
+                                          IsChecked="{Binding IsDrawCritViewEnabled}" />
 
                             </Grid>
 
@@ -901,7 +796,6 @@
             </Border>
             <CheckBox Content="Auto" Margin="10,0,0,0" VerticalAlignment="Center"
                       IsChecked="{Binding IsAutoForceActSequenceEnabled}"
-                      IsEnabled="{Binding AreOptionsEnabled}"
                       ToolTip="Automatically re-apply the sequence when you retry the same boss, no need to press the button or the keybind again &#x0A;Only targets sharing the NpcThinkParam of your last manual force are eligible, so a second phase with another moveset is skipped &#x0A;Only replayed on a fresh fight: unlocking and relocking mid fight changes nothing &#x0A;The sequence is never applied to the target currently focused when you check this box"
                       ToolTipService.InitialShowDelay="100" />
         </StackPanel>
