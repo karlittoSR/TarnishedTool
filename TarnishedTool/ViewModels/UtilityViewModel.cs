@@ -928,6 +928,8 @@ namespace TarnishedTool.ViewModels
             GameSpeed = DefaultGameSpeed;
         }
 
+        public void ResetGameSpeed() => GameSpeed = DefaultGameSpeed;
+
         #endregion
 
         #region Private Methods

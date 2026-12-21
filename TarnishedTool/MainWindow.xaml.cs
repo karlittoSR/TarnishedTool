@@ -410,6 +410,12 @@ namespace TarnishedTool
                 TryReset(_targetViewModel.ResetToggles);
                 TryReset(_travelViewModel.ResetToggles);
             }
+            else if (_utilityViewModel.IsGameAttached)
+            {
+                // Game speed is a global, not a world value: it can be changed from the
+                // main menu, so it is restored there too.
+                TryReset(_utilityViewModel.ResetGameSpeed);
+            }
 
             // Restore the loading-screen title FMG entry before the handle is closed,
             // otherwise the reminder text keeps appearing on random loading screens
