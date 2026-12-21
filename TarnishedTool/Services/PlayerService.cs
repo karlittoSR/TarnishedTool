@@ -486,21 +486,39 @@ namespace TarnishedTool.Services
 
         private byte[] _originalRuneBytes;
 
+        // Turns the conditional jump `0F 8x rel32` into an unconditional `E9 rel32+1; nop`.
+        // The original is read from the game, so the patch must never be applied on top of
+        // itself: it is requested twice when the option is on at the first load (the checkbox,
+        // or Activate on Launch, then OnGameFirstLoaded). The second pass used to take the
+        // patched bytes for the original and build a jump to a garbage address, which
+        // crashed the game on 1.07.
         public void ToggleNoRuneLoss(bool isNoRuneLossEnabled)
         {
+            if (Patches.NoRuneLossOnDeath == 0) return;
+
+            var current = memoryService.ReadBytes(Patches.NoRuneLossOnDeath, 6);
+            if (current == null || current.Length < 6) return;
+
+            bool isOriginal = current[0] == 0x0F && (current[1] & 0xF0) == 0x80;
+            bool isPatched = current[0] == 0xE9 && current[5] == 0x90;
+
             if (isNoRuneLossEnabled)
             {
-                _originalRuneBytes = memoryService.ReadBytes(Patches.NoRuneLossOnDeath, 6);
-                var bytes = _originalRuneBytes.ToArray();
+                // Already patched (now, or by an earlier session of the tool), or not the
+                // expected instruction at all: leave the game code alone.
+                if (!isOriginal) return;
+
+                _originalRuneBytes = current;
+                var bytes = current.ToArray();
                 bytes[0] = 0xE9;
 
-                int offset = BitConverter.ToInt32(bytes, 2) + 1;
+                int offset = BitConverter.ToInt32(current, 2) + 1;
                 Buffer.BlockCopy(BitConverter.GetBytes(offset), 0, bytes, 1, 4);
 
                 bytes[5] = 0x90;
                 memoryService.WriteBytes(Patches.NoRuneLossOnDeath, bytes);
             }
-            else if (_originalRuneBytes != null)
+            else if (isPatched && _originalRuneBytes != null)
             {
                 memoryService.WriteBytes(Patches.NoRuneLossOnDeath, _originalRuneBytes);
             }
