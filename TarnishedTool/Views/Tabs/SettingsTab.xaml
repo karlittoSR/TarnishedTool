@@ -29,23 +29,25 @@
         <StackPanel Margin="10">
             <TextBlock Text="Options" FontWeight="Bold" Margin="0,0,0,10" />
 
-            <StackPanel Margin="0,5,0,10">
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-                    <CheckBox Content="No Logo"
-                              IsChecked="{Binding IsNoLogoEnabled}"
-                              Margin="0,0,10,0" />
-                    <CheckBox Content="Always On Top"
-                              IsChecked="{Binding IsAlwaysOnTopEnabled}"
-                              Margin="0,0,10,0" />
+            <WrapPanel Margin="0,5,0,10" Orientation="Horizontal">
+                <CheckBox Content="No Logo"
+                          IsChecked="{Binding IsNoLogoEnabled}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,10,5" />
+                <CheckBox Content="Always On Top"
+                          IsChecked="{Binding IsAlwaysOnTopEnabled}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,10,5" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,10,5">
                     <CheckBox Content="Mute Music"
                               IsChecked="{Binding IsMuteMusicEnabled}"
-                              Margin="0,0,0,0" />
+                              VerticalAlignment="Center" />
                     <Border
                         Background="#3498db"
                         CornerRadius="10"
                         Width="12"
                         Height="12"
-                        Margin="5,0,10,0"
+                        Margin="5,0,0,0"
                         VerticalAlignment="Center"
                         ToolTip="Moves the music slider all the way to 0.&#x0a;The initial slider value when you mute is saved and reverted on unmute."
                         ToolTipService.InitialShowDelay='100'>
@@ -56,47 +58,46 @@
                                    FontWeight="Bold"
                                    FontSize="10" />
                     </Border>
-                    <CheckBox Content="Stutter Fix"
-                              IsChecked="{Binding IsStutterFixEnabled}"
-                              Margin="0,0,10,0" />
-                    <CheckBox Content="Disable Achievements"
-                              IsChecked="{Binding IsDisableAchievementsEnabled}"
-                              Margin="0,0,10,0" />
+                </StackPanel>
+                <CheckBox Content="Stutter Fix"
+                          IsChecked="{Binding IsStutterFixEnabled}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,10,5" />
+                <CheckBox Content="Disable Achievements"
+                          IsChecked="{Binding IsDisableAchievementsEnabled}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,10,5" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,10,5">
                     <CheckBox Content="Show Hotkey Notifications"
                               IsChecked="{Binding ShowHotkeyNotifications}"
-                              Margin="0,0,10,0" />
-                    <Border
-                            Background="#3498db"
-                            CornerRadius="10"
-                            Width="12"
-                            Height="12"
-                            Margin="5,0,10,0"
-                            VerticalAlignment="Center"
-                            ToolTip="Show in-game toast notifications when hotkeys are pressed (e.g., 'No Death ON')"
-                            ToolTipService.InitialShowDelay='100'>
-                            <TextBlock Text="i"
-                                       Foreground="White"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontWeight="Bold"
-                                       FontSize="10" />
-                        </Border>
-                    <Button Content="Activate On Launch"
-                            Command="{Binding OpenActivateOnLaunchCommand}" />
-                </StackPanel>
-
-                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-
-
-                    <CheckBox Content="No Menu Delay"
-                              IsChecked="{Binding IsNoMenuDelayEnabled}"
-                              Margin="0,0,0,0" />
+                              VerticalAlignment="Center" />
                     <Border
                         Background="#3498db"
                         CornerRadius="10"
                         Width="12"
                         Height="12"
-                        Margin="5,0,10,0"
+                        Margin="5,0,0,0"
+                        VerticalAlignment="Center"
+                        ToolTip="Show in-game toast notifications when hotkeys are pressed (e.g., 'No Death ON')"
+                        ToolTipService.InitialShowDelay='100'>
+                        <TextBlock Text="i"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontWeight="Bold"
+                                   FontSize="10" />
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,10,5">
+                    <CheckBox Content="No Menu Delay"
+                              IsChecked="{Binding IsNoMenuDelayEnabled}"
+                              VerticalAlignment="Center" />
+                    <Border
+                        Background="#3498db"
+                        CornerRadius="10"
+                        Width="12"
+                        Height="12"
+                        Margin="5,0,0,0"
                         VerticalAlignment="Center"
                         ToolTip="Gets rid of the menu delay when confirming, does not affect dialogue speed.&#x0A;This is not allowed in hitless runs whatsoever."
                         ToolTipService.InitialShowDelay='100'>
@@ -107,15 +108,17 @@
                                    FontWeight="Bold"
                                    FontSize="10" />
                     </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,10,5">
                     <CheckBox Content="No Quit Out Message"
                               IsChecked="{Binding IsNoQuitMessageEnabled}"
-                              Margin="5,0,0,0" />
+                              VerticalAlignment="Center" />
                     <Border
                         Background="#3498db"
                         CornerRadius="10"
                         Width="12"
                         Height="12"
-                        Margin="5,0,10,0"
+                        Margin="5,0,0,0"
                         VerticalAlignment="Center"
                         ToolTip="Gets rid of the warning message after a force quit, instant quit out or a game crash."
                         ToolTipService.InitialShowDelay='100'>
@@ -126,15 +129,17 @@
                                    FontWeight="Bold"
                                    FontSize="10" />
                     </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,10,5">
                     <CheckBox Content="No Forced Save"
                               IsChecked="{Binding IsRemoveForcedSaveEnabled}"
-                              Margin="0,0,0,0" />
+                              VerticalAlignment="Center" />
                     <Border
                         Background="#3498db"
                         CornerRadius="10"
                         Width="12"
                         Height="12"
-                        Margin="5,0,5,0"
+                        Margin="5,0,0,0"
                         VerticalAlignment="Center"
                         ToolTip="Stops the forced save after 'Press any button' from writing to the save file.&#x0a;enable if you set the savefile to read-only to avoid the Corrupted Save error."
                         ToolTipService.InitialShowDelay='100'>
@@ -145,14 +150,13 @@
                                    FontWeight="Bold"
                                    FontSize="10" />
                     </Border>
-                    <Button Content="Activate On Launch"
-                        Margin="5,0,0,0"
+                </StackPanel>
+                <Button Content="Activate On Launch"
+                        Margin="0,0,0,5"
+                        VerticalAlignment="Center"
                         HorizontalAlignment="Left"
                         Command="{Binding OpenActivateOnLaunchCommand}" />
-
-                </StackPanel>
-                
-            </StackPanel>
+            </WrapPanel>
 
             <Separator Margin="0,0,0,10" />
 

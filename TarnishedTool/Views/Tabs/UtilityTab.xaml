@@ -76,33 +76,36 @@
                                 Margin="0,0,0,0" />
                     </StackPanel>
                     
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
                         <CheckBox Content="100% Droprate"
                                   IsChecked="{Binding IsGuaranteedDropEnabled}"
                                   VerticalAlignment="Center"
-                                  Margin="0,0,30,0" />
+                                  Margin="0,0,15,5" />
                         <CheckBox Content="Discard Anything"
                                   IsEnabled="{Binding AreOptionsEnabled}"
                                   IsChecked="{Binding IsAllDiscardableEnabled}"
                                   VerticalAlignment="Center"
-                                  Margin="15,0,0,0" />
+                                  Margin="0,0,15,5" />
                         <CheckBox
                             Content="No Upgrade Cost"
                             IsEnabled="{Binding AreOptionsEnabled}"
                             IsChecked="{Binding IsNoUpgradeCostEnabled}"
-                            Margin="15,0,0,0" />
+                            VerticalAlignment="Center"
+                            Margin="0,0,15,5" />
                         <CheckBox
                             Content="Show IGT"
                             IsChecked="{Binding IsShowIgtEnabled}"
                             ToolTip="Display In-Game Time overlay"
-                            Margin="15,0,0,0" />
+                            VerticalAlignment="Center"
+                            Margin="0,0,15,5" />
                         <Button Content="Break Nearby Objects"
                                 IsEnabled="{Binding AreOptionsEnabled}"
                                 Padding="5,3"
                                 Command="{Binding BreakNearbyObjectsCommand}"
-                                Margin="15,0,20,0" />
+                                VerticalAlignment="Center"
+                                Margin="0,0,15,5" />
 
-                    </StackPanel>
+                    </WrapPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,10,0,0">
                         <CheckBox Content="Open Map in Combat"
                                   IsChecked="{Binding IsCombatMapEnabled}"
