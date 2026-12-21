@@ -149,6 +149,7 @@ public enum HotkeyActions
     RestOnRevive,
     DrawNavigationRoute,
     RykardNoMega,
+    MaleniaNoHpRecovery,
     LionMainLightning,
     LionMainFrost,
     LionMainWind,
@@ -221,5 +222,9 @@ public enum HotkeyActions
     LoadSelectedSavedSegment,
     DrawStance,
     DrawBackstab,
-    SpeedBuff
+    SpeedBuff,
+    TriggerNextPhase,
+    GgrFix,
+    PlayAnimation,
+    BreakNearbyObjects
 }

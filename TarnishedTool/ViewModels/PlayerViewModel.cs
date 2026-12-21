@@ -793,6 +793,14 @@ namespace TarnishedTool.ViewModels
             get => _currentAnimation;
             set => SetProperty(ref _currentAnimation, value);
         }
+        
+        private int _deathCount;
+
+        public int DeathCount
+        {
+            get => _deathCount;
+            set => SetProperty(ref _deathCount, value);
+        }
 
         private float _playerSpeed;
 
@@ -966,6 +974,7 @@ namespace TarnishedTool.ViewModels
             IsSlopeIndicatorEnabled = false;
             IsFpRegenEnabled = false;
             IsHotEnabled = false;
+            IsGgrFixEnabled = false;
             IsSetRfbsOnLoadEnabled = false;
             PlayerSpeed = DefaultSpeed;
         }
@@ -1114,6 +1123,7 @@ namespace TarnishedTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.SlopeIndicator,
                 () => { IsSlopeIndicatorEnabled = !IsSlopeIndicatorEnabled; _notificationService?.ShowNotification(HotkeyActions.SlopeIndicator, IsSlopeIndicatorEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.SpeedBuff, () => { IsSpeedBuffEnabled = !IsSpeedBuffEnabled; _notificationService?.ShowNotification(HotkeyActions.SpeedBuff, IsSpeedBuffEnabled); });
+            _hotkeyManager.RegisterAction(HotkeyActions.GgrFix, () => { IsGgrFixEnabled = !IsGgrFixEnabled; _notificationService?.ShowNotification(HotkeyActions.GgrFix, IsGgrFixEnabled); });
         }
 
         private void SafeExecute(Action action)
@@ -1141,6 +1151,7 @@ namespace TarnishedTool.ViewModels
             Scadu = _playerService.GetScadu();
             SpiritAsh = _playerService.GetSpiritAsh();
             CurrentAnimation = _playerService.GetCurrentAnimation();
+            DeathCount = _playerService.GetDeathCount();
             if (ShowPlayerLocation) MapLocation = _playerService.GetMapLocation();
             if (IsSlopeIndicatorEnabled) TrackSlope();
 

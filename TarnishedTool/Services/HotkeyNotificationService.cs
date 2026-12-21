@@ -269,6 +269,12 @@ namespace TarnishedTool.Services
                 HotkeyActions.SelectNextSavedSegment => "Next Saved Segment",
                 HotkeyActions.SelectPreviousSavedSegment => "Previous Saved Segment",
                 HotkeyActions.RemoveLastSegmentAttempt => "Remove Last Segment Attempt",
+                // Upstream V1.2.2+ actions
+                HotkeyActions.GgrFix => "No GGR Heal on Load",
+                HotkeyActions.MaleniaNoHpRecovery => "Malenia No HP Recovery",
+                HotkeyActions.TriggerNextPhase => "Trigger Next Phase",
+                HotkeyActions.PlayAnimation => "Play Animation",
+                HotkeyActions.BreakNearbyObjects => "Break Nearby Objects",
                 _ => action.ToString()
             };
         }

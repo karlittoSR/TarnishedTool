@@ -79,6 +79,7 @@ public class SettingsManager
     public bool RememberGameSpeed { get; set; }
     public float GameSpeed { get; set; }
     public bool IsNoClipKeyboardDisabled { get; set; }
+    public bool RemoveForcedSave { get; set; }
     public bool BlockHotkeysFromGame { get; set; }
     public bool HotkeyReminder { get; set; }
     [DefaultValue(true)] public bool EnableUpdateChecks { get; set; }
@@ -137,6 +138,10 @@ public class SettingsManager
     public double AiOverlaySpEffectsLeft { get; set; }
     public double AiOverlaySpEffectsTop { get; set; }
     public double AiOverlaySpEffectsOpacity { get; set; }
+    
+    public double AiOverlayStringIndexedNumbersLeft { get; set; }
+    public double AiOverlayStringIndexedNumbersTop { get; set; }
+    public double AiOverlayStringIndexedNumbersOpacity { get; set; }
 
     public double ParamEditorWindowWidth { get; set; }
     public double ParamEditorWindowHeight { get; set; }

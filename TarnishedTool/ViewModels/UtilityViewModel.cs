@@ -122,6 +122,7 @@ namespace TarnishedTool.ViewModels
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
             stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
             stateService.Subscribe(State.FadedIn, OnFadedIn);
+            stateService.Subscribe(State.Attached, OnGameAttached);
 
             SaveCommand = new DelegateCommand(Save);
             TriggerNgCycleCommand = new DelegateCommand(TriggerNgCycle);
@@ -184,6 +185,14 @@ namespace TarnishedTool.ViewModels
         #endregion
 
         #region Properties
+
+        private bool _isGameAttached;
+
+        public bool IsGameAttached
+        {
+            get => _isGameAttached;
+            set => SetProperty(ref _isGameAttached, value);
+        }
 
         private bool _areOptionsEnabled;
 
@@ -928,12 +937,17 @@ namespace TarnishedTool.ViewModels
             IsNoClipKeyboardDisableEnabled = SettingsManager.Default.IsNoClipKeyboardDisabled;
         }
 
+        private void OnGameAttached()
+        {
+            IsGameAttached = true;
+            GameSpeed = _utilityService.GetSpeed();
+            Fps = _utilityService.GetFps();
+        }
+
         private void OnGameLoaded()
         {
             AreOptionsEnabled = true;
-            GameSpeed = _utilityService.GetSpeed();
-            _fps = _utilityService.GetFps();
-            OnPropertyChanged(nameof(Fps));
+            
             if (IsDungeonWarpEnabled)
             {
                 var playerIns = _playerService.GetPlayerIns();
@@ -1094,13 +1108,13 @@ namespace TarnishedTool.ViewModels
                 () => { IsDrawPoiseBarsEnabled = !IsDrawPoiseBarsEnabled; _notificationService?.ShowNotification(HotkeyActions.DrawPoiseBars, IsDrawPoiseBarsEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.DrawStablePos,
                 () => { IsDrawStablePosEnabled = !IsDrawStablePosEnabled; _notificationService?.ShowNotification(HotkeyActions.DrawStablePos, IsDrawStablePosEnabled); });
-            _hotkeyManager.RegisterAction(HotkeyActions.Set20Fps, () => { SafeExecute(() => Fps = 20); _notificationService?.ShowNotification(HotkeyActions.Set20Fps); });
-            _hotkeyManager.RegisterAction(HotkeyActions.Set30Fps, () => { SafeExecute(() => Fps = 30); _notificationService?.ShowNotification(HotkeyActions.Set30Fps); });
-            _hotkeyManager.RegisterAction(HotkeyActions.Set60Fps, () => { SafeExecute(() => Fps = 60); _notificationService?.ShowNotification(HotkeyActions.Set60Fps); });
-            _hotkeyManager.RegisterAction(HotkeyActions.Set90Fps, () => { SafeExecute(() => Fps = 90); _notificationService?.ShowNotification(HotkeyActions.Set90Fps); });
-            _hotkeyManager.RegisterAction(HotkeyActions.Set120Fps, () => { SafeExecute(() => Fps = 120); _notificationService?.ShowNotification(HotkeyActions.Set120Fps); });
-            _hotkeyManager.RegisterAction(HotkeyActions.Set180Fps, () => { SafeExecute(() => Fps = 180); _notificationService?.ShowNotification(HotkeyActions.Set180Fps); });
-            _hotkeyManager.RegisterAction(HotkeyActions.Set240Fps, () => { SafeExecute(() => Fps = 240); _notificationService?.ShowNotification(HotkeyActions.Set240Fps); });
+            _hotkeyManager.RegisterAction(HotkeyActions.Set20Fps, () => { GameAttachedExecute(() => Fps = 20); _notificationService?.ShowNotification(HotkeyActions.Set20Fps); });
+            _hotkeyManager.RegisterAction(HotkeyActions.Set30Fps, () => { GameAttachedExecute(() => Fps = 30); _notificationService?.ShowNotification(HotkeyActions.Set30Fps); });
+            _hotkeyManager.RegisterAction(HotkeyActions.Set60Fps, () => { GameAttachedExecute(() => Fps = 60); _notificationService?.ShowNotification(HotkeyActions.Set60Fps); });
+            _hotkeyManager.RegisterAction(HotkeyActions.Set90Fps, () => { GameAttachedExecute(() => Fps = 90); _notificationService?.ShowNotification(HotkeyActions.Set90Fps); });
+            _hotkeyManager.RegisterAction(HotkeyActions.Set120Fps, () => { GameAttachedExecute(() => Fps = 120); _notificationService?.ShowNotification(HotkeyActions.Set120Fps); });
+            _hotkeyManager.RegisterAction(HotkeyActions.Set180Fps, () => { GameAttachedExecute(() => Fps = 180); _notificationService?.ShowNotification(HotkeyActions.Set180Fps); });
+            _hotkeyManager.RegisterAction(HotkeyActions.Set240Fps, () => { GameAttachedExecute(() => Fps = 240); _notificationService?.ShowNotification(HotkeyActions.Set240Fps); });
             _hotkeyManager.RegisterAction(HotkeyActions.NoUpgradeCost,
                 () => { SafeExecute(() => { IsNoUpgradeCostEnabled = !IsNoUpgradeCostEnabled; _notificationService?.ShowNotification(HotkeyActions.NoUpgradeCost, IsNoUpgradeCostEnabled); }); });
             _hotkeyManager.RegisterAction(HotkeyActions.AllDiscardable,
@@ -1128,6 +1142,13 @@ namespace TarnishedTool.ViewModels
                 () => { IsNoClipKeyboardDisableEnabled = !IsNoClipKeyboardDisableEnabled; _notificationService?.ShowNotification(HotkeyActions.DisableKbForNoClip, IsNoClipKeyboardDisableEnabled); });
             _hotkeyManager.RegisterAction(HotkeyActions.Quitout, () => { _utilityService.Quitout(); _notificationService?.ShowNotification(HotkeyActions.Quitout); });
             _hotkeyManager.RegisterAction(HotkeyActions.OpenSpiritTuning, () => { SafeExecute(OpenSpiritTuning); _notificationService?.ShowNotification(HotkeyActions.OpenSpiritTuning); });
+            _hotkeyManager.RegisterAction(HotkeyActions.BreakNearbyObjects, () => { SafeExecute(BreakNearbyObjects); _notificationService?.ShowNotification(HotkeyActions.BreakNearbyObjects); });
+        }
+
+        private void GameAttachedExecute(Action action)
+        {
+            if (!IsGameAttached) return;
+            action();
         }
 
         private void SafeExecute(Action action)
@@ -1161,7 +1182,7 @@ namespace TarnishedTool.ViewModels
 
         private void ToggleSpeed()
         {
-            if (!AreOptionsEnabled) return;
+            if (!IsGameAttached) return;
 
             if (!IsApproximately(GameSpeed, DefaultGameSpeed))
             {
@@ -1220,6 +1241,7 @@ namespace TarnishedTool.ViewModels
 
         private void OpenShopSelector()
         {
+            if (!AreOptionsEnabled) return;
             if (_shopSelectorWindow != null && _shopSelectorWindow.IsVisible)
             {
                 _shopSelectorWindow.Activate();

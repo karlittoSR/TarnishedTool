@@ -126,6 +126,25 @@
                                    FontWeight="Bold"
                                    FontSize="10" />
                     </Border>
+                    <CheckBox Content="No Forced Save"
+                              IsChecked="{Binding IsRemoveForcedSaveEnabled}"
+                              Margin="0,0,0,0" />
+                    <Border
+                        Background="#3498db"
+                        CornerRadius="10"
+                        Width="12"
+                        Height="12"
+                        Margin="5,0,5,0"
+                        VerticalAlignment="Center"
+                        ToolTip="Stops the forced save after 'Press any button' from writing to the save file.&#x0a;enable if you set the savefile to read-only to avoid the Corrupted Save error."
+                        ToolTipService.InitialShowDelay='100'>
+                        <TextBlock Text="i"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontWeight="Bold"
+                                   FontSize="10" />
+                    </Border>
                     <Button Content="Activate On Launch"
                         Margin="5,0,0,0"
                         HorizontalAlignment="Left"
@@ -199,7 +218,7 @@
                             Visibility="{Binding Hotkeys.IsOverlayActive, Converter={StaticResource InverseBoolToVisibility}}">
 
                     <TabItem Header="Player" Width="56">
-                        <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Player]}"
                                           Padding="5"
                                           ItemTemplate="{StaticResource HotkeyItemTemplate}">
@@ -212,7 +231,7 @@
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="Travel" Width="54">
-                        <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Travel]}"
                                           Padding="5"
                                           ItemTemplate="{StaticResource HotkeyItemTemplate}">
@@ -225,7 +244,7 @@
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="Enemies" Width="67">
-                        <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Enemies]}"
                                           Padding="5"
                                           ItemTemplate="{StaticResource HotkeyItemTemplate}">
@@ -238,7 +257,7 @@
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="Target" Width="56">
-                        <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Target]}"
                                           Padding="5"
                                           ItemTemplate="{StaticResource HotkeyItemTemplate}">
@@ -251,7 +270,7 @@
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="Utility" Width="54">
-                        <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Utility]}"
                                           Padding="5"
                                           ItemTemplate="{StaticResource HotkeyItemTemplate}">
@@ -264,7 +283,7 @@
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="Event" Width="53">
-                        <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Event]}"
                                           Padding="5"
                                           ItemTemplate="{StaticResource HotkeyItemTemplate}">
@@ -277,7 +296,7 @@
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="Items" Width="52">
-                        <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Items]}"
                                           Padding="5"
                                           ItemTemplate="{StaticResource HotkeyItemTemplate}">
@@ -290,7 +309,7 @@
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="Advanced" Width="76">
-                        <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Advanced]}"
                                           Padding="5"
                                           ItemTemplate="{StaticResource HotkeyItemTemplate}">

@@ -79,6 +79,7 @@ public class SettingsViewModel : BaseViewModel
                 new("Faster Death", HotkeyActions.FasterDeath),
                 new("Torrent Anywhere", HotkeyActions.TorrentAnywhere),
                 new("Torrent No Death", HotkeyActions.TorrentNoDeath),
+                new ("No GGR Heal on Load", HotkeyActions.GgrFix),
                 new("RFBS On Load", HotkeyActions.RfbsOnLoad),
                 new("No Runes From Enemies", HotkeyActions.NoRunesFromEnemies),
                 new("No Rune Loss On Death", HotkeyActions.NoRuneLossOnDeath),
@@ -125,6 +126,7 @@ public class SettingsViewModel : BaseViewModel
                 new("Rest On Revive", HotkeyActions.RestOnRevive),
                 new("Draw Enemy Nav Route", HotkeyActions.DrawNavigationRoute),
                 new("Rykard No Mega", HotkeyActions.RykardNoMega),
+                new("Malenia No HP Recovery", HotkeyActions.MaleniaNoHpRecovery),
                 new("Lion Main Lightning Phase", HotkeyActions.LionMainLightning),
                 new("Lion Main Frost Phase", HotkeyActions.LionMainFrost),
                 new("Lion Main Wind Phase", HotkeyActions.LionMainWind),
@@ -139,6 +141,7 @@ public class SettingsViewModel : BaseViewModel
             ["Target"] =
             [
                 new("Enable Target Options", HotkeyActions.EnableTargetOptions),
+                new ("Trigger Next Phase", HotkeyActions.TriggerNextPhase),
                 new("Kill Target", HotkeyActions.KillTarget),
                 new("Set Max HP", HotkeyActions.SetTargetMaxHp),
                 new("Set Target Custom HP", HotkeyActions.SetTargetCustomHp),
@@ -164,6 +167,7 @@ public class SettingsViewModel : BaseViewModel
                 new("No Move", HotkeyActions.TargetNoMove),
                 new("No Attack", HotkeyActions.TargetNoAttack),
                 new("Force Act Sequence", HotkeyActions.ForceActSequence),
+                new("Play Animation",  HotkeyActions.PlayAnimation),
                 new("Kill All Except Target", HotkeyActions.KillAllExceptTarget),
                 new("Reset Position", HotkeyActions.ResetTargetPosition),
                 new("Toggle Target Poise", HotkeyActions.TogglePoise),
@@ -235,6 +239,7 @@ public class SettingsViewModel : BaseViewModel
                 new("Hide Characters", HotkeyActions.HideCharacters),
                 new("Full Shop Lineup", HotkeyActions.FullShopLineup),
                 new("Disable KB for No Clip", HotkeyActions.DisableKbForNoClip),
+                new("Break Nearby Objects", HotkeyActions.BreakNearbyObjects),
             ],
 
             ["Event"] =
@@ -292,7 +297,7 @@ public class SettingsViewModel : BaseViewModel
 
         Hotkeys = new SearchableGroupedCollection<string, HotkeyBindingViewModel>(
             groupedHotkeys,
-            (hotkey, search) => hotkey.DisplayName.ToLower().Contains(search)
+            (hotkey, search) => hotkey.DisplayName.ContainsFuzzy(search), hotkey => new [] {hotkey.DisplayName}
         );
 
         _hotkeyLookup = Hotkeys.AllItems.ToDictionary(h => h.ActionId);
@@ -527,6 +532,22 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
+    private bool _isRemoveForcedSaveEnabled;
+
+    public bool IsRemoveForcedSaveEnabled
+    {
+        get => _isRemoveForcedSaveEnabled;
+        set
+        {
+            if (!SetProperty(ref _isRemoveForcedSaveEnabled, value)) return;
+            {
+                SettingsManager.Default.RemoveForcedSave = value;
+                SettingsManager.Default.Save();
+                _settingsService.ToggleRemoveForcedSave(_isRemoveForcedSaveEnabled);
+            }
+        }
+    }
+
     #endregion
 
     #region Public Methods
@@ -608,6 +629,8 @@ public class SettingsViewModel : BaseViewModel
         OnPropertyChanged(nameof(IsNoMenuDelayEnabled));
         _isNoQuitMessageEnabled = SettingsManager.Default.NoQuitMessage;
         OnPropertyChanged(nameof(IsNoQuitMessageEnabled));
+        _isRemoveForcedSaveEnabled = SettingsManager.Default.RemoveForcedSave;
+        OnPropertyChanged(nameof(IsRemoveForcedSaveEnabled));
         _isMuteMusicEnabled = SettingsManager.Default.MuteMusic;
         OnPropertyChanged(nameof(IsMuteMusicEnabled));
 
@@ -640,6 +663,7 @@ public class SettingsViewModel : BaseViewModel
     {
         if (IsNoLogoEnabled) _settingsService.ToggleNoLogo(true);
         if (IsNoQuitMessageEnabled) _settingsService.ToggleQuitMessage(true);
+        if (IsRemoveForcedSaveEnabled) _settingsService.ToggleRemoveForcedSave(true);
     }
 
     private void OnNewGameStart()

@@ -63,25 +63,30 @@ namespace TarnishedTool.ViewModels
 
             Graces = new SearchableGroupedCollection<string, Grace>(
                 DataLoader.GetGraces(),
-                (grace, search) => grace.Name.ToLower().Contains(search) ||
-                                   grace.MainArea.ToLower().Contains(search));
+                (grace, search) => grace.Name.ContainsFuzzy(search) ||
+                                   grace.MainArea.ContainsFuzzy(search),
+                
+                grace => new[] { grace.Name, grace.MainArea, grace.IsDlc ? "DLC" : "Base Game"  });
             Bosses = new SearchableGroupedCollection<string, BlockWarp>(
                 DataLoader.GetBossWarps(),
-                (bossWarp, search) => bossWarp.Name.ToLower().Contains(search) ||
-                                      bossWarp.MainArea.ToLower().Contains(search));
+                (bossWarp, search) => bossWarp.Name.ContainsFuzzy(search) ||
+                                      bossWarp.MainArea.ContainsFuzzy(search),
+                bossWarp => new[] { bossWarp.Name,  bossWarp.MainArea, bossWarp.IsDlc ? "DLC" : "Base Game"  });
 
             CustomWarps = new SearchableGroupedCollection<string, BlockWarp>(
                 DataLoader.LoadCustomWarps(),
-                (customWarp, search) => customWarp.Name.ToLower().Contains(search) ||
-                                        customWarp.MainArea.ToLower().Contains(search));
+                (customWarp, search) => customWarp.Name.ContainsFuzzy(search) ||
+                                        customWarp.MainArea.ContainsFuzzy(search),
+                                        customWarp => new[] { customWarp.Name, customWarp.MainArea, customWarp.IsDlc ? "DLC" : "Base Game"  });
 
             _gracesForPresetWindow = new SearchableGroupedCollection<string, Grace>(
                 Graces.AllItems
                     .Select(g => g.Clone())
                     .GroupBy(g => g.MainArea)
                     .ToDictionary(g => g.Key, g => g.ToList()),
-                (grace, search) => grace.Name.ToLower().Contains(search) ||
-                                   grace.MainArea.ToLower().Contains(search));
+                (grace, search) => grace.Name.ContainsFuzzy(search) ||
+                                   grace.MainArea.ContainsFuzzy(search),
+                                   grace => new[] { grace.Name, grace.MainArea, grace.IsDlc ? "DLC" : "Base Game" });
 
             GraceWarpCommand = new DelegateCommand(GraceWarp);
             UnlockMainGameGracesCommand = new DelegateCommand(UnlockMainGameGraces);
@@ -257,12 +262,16 @@ namespace TarnishedTool.ViewModels
 
         private void GraceWarp()
         {
+            if (!AreOptionsEnabled) return;
+            if (Graces.SelectedItem == null) return;
             if (Graces.SelectedItem.IsDlc && !IsDlcAvailable) return;
             _travelService.Warp(Graces.SelectedItem);
         }
 
         private void BossWarp()
         {
+            if (!AreOptionsEnabled) return;
+            if (Bosses.SelectedItem == null) return;
             if (Bosses.SelectedItem.IsDlc && !IsDlcAvailable) return;
             _ = Task.Run(() =>
             {
@@ -277,6 +286,8 @@ namespace TarnishedTool.ViewModels
 
         private void CustomWarp()
         {
+            if (!AreOptionsEnabled) return;
+            if (CustomWarps.SelectedItem == null) return;
             if (CustomWarps.SelectedItem.IsDlc && !IsDlcAvailable) return;
             _ = Task.Run(() =>
             {
@@ -287,6 +298,7 @@ namespace TarnishedTool.ViewModels
 
         private void UnlockMainGameGraces()
         {
+            if (!AreOptionsEnabled) return;
             _eventService.SetEvent(Event.SeeUndergroundGraces, true);
             foreach (var grace in Graces.AllItems)
             {
@@ -297,6 +309,7 @@ namespace TarnishedTool.ViewModels
 
         private void UnlockDlcGraces()
         {
+            if (!AreOptionsEnabled) return;
             _eventService.SetEvent(Event.SeeDlcGraces, true);
             foreach (var grace in Graces.AllItems)
             {
@@ -307,6 +320,7 @@ namespace TarnishedTool.ViewModels
 
         private void UnlockBaseGameMaps()
         {
+            if (!AreOptionsEnabled) return;
             foreach (var baseGameMap in _baseGameMaps)
             {
                 _eventService.SetEvent(baseGameMap, true);
@@ -315,6 +329,7 @@ namespace TarnishedTool.ViewModels
 
         private void UnlockDlcMaps()
         {
+            if (!AreOptionsEnabled) return;
             foreach (var dlcMap in _dlcMaps)
             {
                 _eventService.SetEvent(dlcMap, true);
@@ -323,6 +338,7 @@ namespace TarnishedTool.ViewModels
 
         private void UnlockBaseArGraces()
         {
+            if (!AreOptionsEnabled) return;
             _eventService.SetEvent(Event.SeeUndergroundGraces, true);
             foreach (var baseArGrace in _baseArGraces)
             {
@@ -332,6 +348,7 @@ namespace TarnishedTool.ViewModels
 
         private void UnlockDlcArGraces()
         {
+            if (!AreOptionsEnabled) return;
             _eventService.SetEvent(Event.SeeDlcGraces, true);
             foreach (var dlcArGrace in _dlcArGraces)
             {

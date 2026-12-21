@@ -31,6 +31,8 @@ namespace TarnishedTool.ViewModels
         private readonly SpEffectViewModel _spEffectViewModel = new();
         private SpEffectsWindow _spEffectsWindow;
 
+        private readonly PhaseTransitionViewModel _phaseTransitionViewModel;
+
         private readonly ITargetService _targetService;
         private readonly IEnemyService _enemyService;
         private readonly IAttackInfoService _attackInfoService;
@@ -40,6 +42,7 @@ namespace TarnishedTool.ViewModels
         private readonly IEmevdService _emevdService;
         private readonly IGameTickService _gameTickService;
         private readonly IAiWindowService _aiWindowService;
+        private readonly IAiService _aiService;
         private readonly IHotkeyNotificationService _notificationService;
 
         private DateTime _forceActSequenceLastExecuted = DateTime.MinValue;
@@ -55,6 +58,7 @@ namespace TarnishedTool.ViewModels
         public TargetViewModel(ITargetService targetService, IStateService stateService, IEnemyService enemyService,
             IAttackInfoService attackInfoService, HotkeyManager hotkeyManager, ISpEffectService spEffectService,
             IEmevdService emevdService, IGameTickService gameTickService, IAiWindowService aiWindowService,
+            IEventService eventService, IChrInsService chrInsService, IAiService aiService,
             IHotkeyNotificationService notificationService = null)
         {
             _targetService = targetService;
@@ -69,6 +73,9 @@ namespace TarnishedTool.ViewModels
             _gameTickService = gameTickService;
             _aiWindowService = aiWindowService;
             _notificationService = notificationService;
+            _aiService = aiService;
+            _phaseTransitionViewModel = new PhaseTransitionViewModel(targetService, emevdService, eventService,
+                chrInsService, spEffectService, aiService);
             RegisterHotkeys();
 
             ShowPoise = SettingsManager.Default.ResistancesShowPoise;
@@ -91,6 +98,8 @@ namespace TarnishedTool.ViewModels
             ForActSequenceCommand = new DelegateCommand(ForceActSequence);
             KillAllCommand = new DelegateCommand(KillAllBesidesTarget);
             ResetPositionCommand = new DelegateCommand(ResetPosition);
+            TriggerPhaseCommand = new DelegateCommand(() => _phaseTransitionViewModel.TriggerPhase());
+            PlayAnimationCommand = new DelegateCommand(PlayAnimation);
         }
 
         #region Commands
@@ -101,6 +110,8 @@ namespace TarnishedTool.ViewModels
         public ICommand ForActSequenceCommand { get; set; }
         public ICommand KillAllCommand { get; set; }
         public ICommand ResetPositionCommand { get; set; }
+        public ICommand TriggerPhaseCommand { get; set; }
+        public ICommand PlayAnimationCommand { get; set; }
 
         #endregion
 
@@ -681,6 +692,14 @@ namespace TarnishedTool.ViewModels
             set => SetProperty(ref _currentAnimation, value);
         }
 
+        private string _forceAnimationId;
+
+        public string ForceAnimationId
+        {
+            get => _forceAnimationId;
+            set => SetProperty(ref _forceAnimationId, value);
+        }
+
         private string _customHp = "1";
 
         public string CustomHp
@@ -1049,7 +1068,7 @@ namespace TarnishedTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.SetTargetMaxHp, () =>
                 { ExecuteTargetAction(() => SetHpPercentage(100)); _notificationService?.ShowNotification(HotkeyActions.SetTargetMaxHp); });
             _hotkeyManager.RegisterAction(HotkeyActions.SetTargetCustomHp, () =>
-                { ExecuteTargetAction(() => SetHp(CustomHp)); _notificationService?.ShowNotification(HotkeyActions.SetTargetCustomHp); });
+                { ExecuteTargetAction(SetCustomHp); _notificationService?.ShowNotification(HotkeyActions.SetTargetCustomHp); });
             _hotkeyManager.RegisterAction(HotkeyActions.ShowAllResistances, () =>
             {
                 if (!IsTargetOptionsEnabled) IsTargetOptionsEnabled = true;
@@ -1125,6 +1144,10 @@ namespace TarnishedTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.ToggleDeathblight, () => { ShowDeathBlight = !ShowDeathBlight; _notificationService?.ShowNotification(HotkeyActions.ToggleDeathblight); });
             _hotkeyManager.RegisterAction(HotkeyActions.DrawStance, () => { IsDrawCritViewEnabled = !IsDrawCritViewEnabled; _notificationService?.ShowNotification(HotkeyActions.DrawStance); });
             _hotkeyManager.RegisterAction(HotkeyActions.DrawBackstab, () => { IsDrawBackstabViewEnabled = !IsDrawBackstabViewEnabled; _notificationService?.ShowNotification(HotkeyActions.DrawBackstab); });
+            _hotkeyManager.RegisterAction(HotkeyActions.TriggerNextPhase,
+                () => { ExecuteTargetAction(() => _phaseTransitionViewModel.TriggerPhase()); _notificationService?.ShowNotification(HotkeyActions.TriggerNextPhase); });
+            _hotkeyManager.RegisterAction(HotkeyActions.PlayAnimation,
+                () => { ExecuteTargetAction(PlayAnimation); _notificationService?.ShowNotification(HotkeyActions.PlayAnimation); });
         }
 
         private void ExecuteTargetAction(Action action)
@@ -1173,11 +1196,15 @@ namespace TarnishedTool.ViewModels
 
         private bool IsApproximately(float a, float b) => Math.Abs(a - b) < Epsilon;
 
-        private void SetHp(object parameter) =>
+        private void SetHp(object parameter)
+        {
+            if (!AreOptionsEnabled) return;
             _targetService.SetHp(Convert.ToInt32(parameter));
+        }
 
         private void SetHpPercentage(object parameter)
         {
+            if (!AreOptionsEnabled) return;
             int healthPercentage = Convert.ToInt32(parameter);
             int newHealth = MaxHealth * healthPercentage / 100;
             _targetService.SetHp(newHealth);
@@ -1185,6 +1212,7 @@ namespace TarnishedTool.ViewModels
 
         private void SetCustomHp()
         {
+            if (!AreOptionsEnabled) return;
             if (!_customHpHasBeenSet) return;
             var (CustomHp, error) = ParseCustomHp();
             if (CustomHp == null)
@@ -1254,6 +1282,7 @@ namespace TarnishedTool.ViewModels
                 IsTargetingViewEnabled = _targetService.IsTargetViewEnabled();
                 IsNoMoveEnabled = _targetService.IsNoMoveEnabled();
                 IsNoAttackEnabled = _targetService.IsNoAttackEnabled();
+                _phaseTransitionViewModel.OnTargetChanged(_targetService.GetNpcParamId());
 
                 SyncRepeatAct(_targetService.IsTargetRepeating());
                 SyncForceAct(_targetService.GetForceAct());
@@ -1266,10 +1295,6 @@ namespace TarnishedTool.ViewModels
                 IsDrawBackstabViewEnabled = _targetService.IsDrawBackstabViewEnabled();
 
                 _currentTargetChrIns = chrIns;
-                MaxPoise = _targetService.GetMaxPoise();
-
-                UpdateImmunities();
-                UpdateDefenses();
                 RefreshResistancesWindow();
             }
 
@@ -1290,11 +1315,15 @@ namespace TarnishedTool.ViewModels
             CurrentAnimation = _targetService.GetCurrentAnimation();
             TargetSpeed = _targetService.GetSpeed();
             CurrentPoise = _targetService.GetCurrentPoise();
+            MaxPoise = _targetService.GetMaxPoise();
             PoiseTimer = _targetService.GetPoiseTimer();
+            _phaseTransitionViewModel.OnTick();
 
             Dist = _targetService.GetDist();
 
             UpdateResistances();
+            UpdateImmunities();
+            UpdateDefenses();
 
 
             if (IsShowAttackInfoEnabled || IsShowDpsEnabled)
@@ -1742,6 +1771,20 @@ namespace TarnishedTool.ViewModels
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ResetCharacterPosition(entityId));
         }
 
+        private void PlayAnimation()
+        {
+            if (!AreOptionsEnabled) return;
+            if (!int.TryParse(ForceAnimationId?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture,
+                    out int animationId))
+            {
+                MsgBox.Show("Enter a valid animation ID", "Invalid Input");
+                return;
+            }
+
+            uint entityId = _targetService.GetEntityId();
+            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ForceAnimationPlayback(entityId, animationId));
+        }
+
         private void OpenAiWindow()
         {
             var chrInsEntry = CreateChrInsEntry(_currentTargetChrIns);
@@ -1773,6 +1816,7 @@ namespace TarnishedTool.ViewModels
         #region Public Methods
 
         public void SetSpeed(double value) => TargetSpeed = (float)value;
+        public PhaseTransitionViewModel PhaseTransition => _phaseTransitionViewModel;
 
         public void ResetToggles()
         {
