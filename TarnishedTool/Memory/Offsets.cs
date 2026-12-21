@@ -1024,6 +1024,11 @@ namespace TarnishedTool.Memory
         public static class CSSound
         {
             public static nint Base;
+
+            // Offset of the pointer to the combat state, whose byte +4 is set while in combat.
+            // 0x328 on 1.17.2, 0x2E8 on 1.07; found by AobScanner.ScanVersionDependentFields.
+            // 0 when it could not be found.
+            public static int CombatStateOffset;
         }
 
         public static class Hooks

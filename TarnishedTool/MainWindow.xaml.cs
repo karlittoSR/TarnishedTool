@@ -252,6 +252,7 @@ namespace TarnishedTool
                     // Character apply functions are AOB-scanned on every version;
                     // the version offset tables intentionally do not carry them.
                     aobScanner.ScanEquipFunctions();
+                    aobScanner.ScanVersionDependentFields();
 
                     AddressReport.Write(
                         PatchManager.DetectedFileVersion, _memoryService.BaseAddress, !knownVersion);

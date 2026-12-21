@@ -702,6 +702,12 @@ namespace TarnishedTool.Services
             var wasEnabled = _currentMode != SpeedBuffMode.Off;
             var isEnabled = mode != SpeedBuffMode.Off;
 
+            // The combat check reads CSSound at a version-dependent offset. When it could not be
+            // found, skip the check (as with Allow in Combat) rather than read a wrong pointer,
+            // which crashed 1.07. Written before the hook goes in, so the hook never sees it unset.
+            bool skipCombatCheck = mode == SpeedBuffMode.AllowedInCombat || CSSound.CombatStateOffset == 0;
+            memoryService.Write(allowedInCombat, skipCombatCheck);
+
             if (!wasEnabled && isEnabled)
             {
                 InstallSpeedyBuffingHook(speedyBuffCode, speedActiveFlag);
@@ -716,7 +722,6 @@ namespace TarnishedTool.Services
                 }
             }
 
-            memoryService.Write(allowedInCombat, mode == SpeedBuffMode.AllowedInCombat);
             _currentMode = mode;
         }
 
@@ -748,6 +753,7 @@ namespace TarnishedTool.Services
             
             AsmHelper.WriteImmediateDwords(bytes, [
                 (WorldChrMan.PlayerIns, 0xC + 3),
+                (CSSound.CombatStateOffset, 0x2D + 3),
                 (CSFlipperImp.GameSpeed, 0x70 + 2),
                 (CSFlipperImp.GameSpeed, 0x8A + 2),
             ]);

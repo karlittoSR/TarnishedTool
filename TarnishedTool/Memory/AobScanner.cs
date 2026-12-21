@@ -459,6 +459,25 @@ namespace TarnishedTool.Memory
 
         // Equipment and memorized-spell functions. Resolved by AOB on every
         // startup so supported builds do not rely on hardcoded function offsets.
+        // Struct fields whose offset changed between game versions and that the version
+        // tables do not carry. Read from the game code on every version.
+        public void ScanVersionDependentFields()
+        {
+            CSSound.CombatStateOffset = 0;
+            var anchor = FindAddressByPattern(Pattern.CSSoundCombatStateAnchor);
+            if (anchor == IntPtr.Zero) return;
+
+            int anchorField = memoryService.Read<int>(IntPtr.Add(anchor, 9));
+            // A field of CSSound sits in this range on every known version; anything else
+            // means the pattern matched other code, and a wrong offset crashes the game.
+            if (anchorField < 0x200 || anchorField > 0x500) return;
+            CSSound.CombatStateOffset = anchorField + 0x14;
+
+#if DEBUG
+            Console.WriteLine($@"CSSound.CombatStateOffset: 0x{CSSound.CombatStateOffset:X}");
+#endif
+        }
+
         public void ScanEquipFunctions()
         {
             Functions.EquipItem = FindAddressByPattern(Pattern.EquipItem).ToInt64();

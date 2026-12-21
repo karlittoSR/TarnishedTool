@@ -523,6 +523,20 @@ namespace TarnishedTool.Memory
             anchorOffset: 13
         );
         
+        // mov rax,[CSSound]; mov eax,[rax+disp32]; neg eax; movzx eax,byte [rdi+..]; sbb cl,cl ...
+        // Not an address: the disp32 at +9 is a CSSound field (0x314 on 1.17.2, 0x2D4 on 1.07)
+        // that sits 0x14 before the combat state Speedy Buffing reads. The CSSound layout
+        // moves between versions, so the field is read from the game's own code.
+        public static readonly Pattern CSSoundCombatStateAnchor = new Pattern(
+            [
+                0x48, 0x8B, 0x05, 0x00, 0x00, 0x00, 0x00, 0x8B, 0x80, 0x00, 0x00, 0x00, 0x00, 0xF7, 0xD8, 0x0F, 0xB6,
+                0x87, 0x00, 0x00, 0x00, 0x00, 0x1A, 0xC9, 0x24, 0xF7, 0x80, 0xE1, 0x08, 0x0A, 0xC8
+            ],
+            "xxx????xx????xxxxx????xxxxxxxxx",
+            0,
+            AddressingMode.Absolute
+        );
+
         public static readonly Pattern SpeedyBuff = new Pattern(
             new byte[]
             {
