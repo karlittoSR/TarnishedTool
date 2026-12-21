@@ -336,5 +336,7 @@ public partial class SavedLinesWindow : TopmostWindow
         SettingsManager.Default.SavedLinesWindowTop = Top;
         SettingsManager.Default.SavedLinesAlwaysOnTop = AlwaysOnTopCheckBox.IsChecked ?? false;
         SettingsManager.Default.Save();
+
+        ReturnFocusToGame();
     }
 }

@@ -77,7 +77,7 @@
                                       VerticalScrollBarVisibility="{Binding SelectedContent.(utilities:ViewportFit.Mode),
                                           RelativeSource={RelativeSource TemplatedParent},
                                           Converter={StaticResource ViewportFitToScrollBarVisibility}}">
-                            <ContentPresenter ContentSource="SelectedContent" />
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
                         </ScrollViewer>
                     </DockPanel>
                 </ControlTemplate>

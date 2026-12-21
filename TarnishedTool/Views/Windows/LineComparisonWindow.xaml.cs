@@ -70,5 +70,7 @@ public partial class LineComparisonWindow : TopmostWindow
         SettingsManager.Default.LineComparisonWindowTop = Top;
         SettingsManager.Default.LineComparisonAlwaysOnTop = AlwaysOnTopCheckBox.IsChecked ?? false;
         SettingsManager.Default.Save();
+
+        ReturnFocusToGame();
     }
 }
