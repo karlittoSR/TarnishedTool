@@ -11,6 +11,7 @@ namespace TarnishedTool.Views.Windows
         public DpsOverlayWindow()
         {
             InitializeComponent();
+            GameOverlayInput.Attach(this);
             MouseLeftButtonDown += (_, _) => DragMove();
             Loaded += OnLoaded;
         }

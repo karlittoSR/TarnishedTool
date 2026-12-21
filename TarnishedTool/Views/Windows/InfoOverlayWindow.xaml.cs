@@ -37,6 +37,7 @@ namespace TarnishedTool.Views.Windows
         {
             _memoryService = memoryService;
             InitializeComponent();
+            GameOverlayInput.Attach(this);
             MouseLeftButtonDown += (_, _) => DragMove();
             Loaded += OnLoaded;
             _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
