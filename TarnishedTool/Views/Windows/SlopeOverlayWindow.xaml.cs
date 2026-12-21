@@ -11,6 +11,9 @@ namespace TarnishedTool.Views.Windows
         public SlopeOverlayWindow()
         {
             InitializeComponent();
+            // Sits in the middle of the screen, where the cursor is in game: without this,
+            // a mouse click in game landed on the dot and took the focus from the game.
+            GameOverlayInput.Attach(this);
             MouseLeftButtonDown += (_, _) => DragMove();
             Loaded += OnLoaded;
         }

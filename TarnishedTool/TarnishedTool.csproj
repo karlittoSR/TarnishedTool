@@ -379,6 +379,7 @@
         <Compile Include="Utilities\ActivateOnLaunchManager.cs" />
         <Compile Include="Utilities\AliasResolver.cs" />
         <Compile Include="Utilities\AsmHelper.cs" />
+    <Compile Include="Utilities\GameOverlayInput.cs" />
         <Compile Include="Utilities\AsmLoader.cs" />
         <Compile Include="Utilities\EnumUtil.cs" />
         <Compile Include="Utilities\PatchManager.cs" />
