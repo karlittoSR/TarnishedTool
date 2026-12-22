@@ -388,6 +388,19 @@ namespace TarnishedTool.ViewModels
             }
         }
 
+        private bool _isSpeedBuffConsumablesEnabled;
+
+        // Also speed up buff consumables (greases, Exalted Flesh, ...), never throwing items.
+        public bool IsSpeedBuffConsumablesEnabled
+        {
+            get => _isSpeedBuffConsumablesEnabled;
+            set
+            {
+                if (SetProperty(ref _isSpeedBuffConsumablesEnabled, value))
+                    _playerService.SetSpeedBuffConsumables(value);
+            }
+        }
+
         private bool _isPos1Saved;
 
         public bool IsPos1Saved

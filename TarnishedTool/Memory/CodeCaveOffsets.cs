@@ -104,7 +104,9 @@ namespace TarnishedTool.Memory
         public const int TimeActBuffTable = 0x4400;
         public const int SpeedActiveFlag = 0x4800;
         public const int AllowSpeedBuffInCombat = 0x4801;
-        public const int SpeedyBuff = 0x4810;
+        public const int SpeedBuffConsumables = 0x4802;
+        public const int SpeedyBuff = 0x4810; // 0xC4
+        public const int ConsumableBuffAnims = 0x4900; // int[], 0-terminated
 
         // Moved out of 0x4200-0x4400 when the upstream damage-multiplier and
         // speedy-buff caves claimed that range; the cave grew to 0x6000 to fit.

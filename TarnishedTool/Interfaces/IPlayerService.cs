@@ -70,4 +70,5 @@ public interface IPlayerService
     void RefreshFromStorage();
     void ToggleNoRoll(bool isEnabled);
     void SetSpeedBuffMode(SpeedBuffMode mode);
+    void SetSpeedBuffConsumables(bool isEnabled);
 }

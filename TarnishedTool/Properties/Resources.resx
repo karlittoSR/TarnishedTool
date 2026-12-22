@@ -143998,48 +143998,62 @@ c3                      ret
     </data>
     <data name="SpeedBuff" xml:space="preserve">
         <value>48 89 5c 24 10          mov    QWORD PTR [rsp+0x10],rbx
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # c &lt;_main+0xc&gt;
-48 8b 80 00 00 00 00    mov    rax,QWORD PTR [rax+0x0]
+48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # WorldChrMan
+48 8b 80 00 00 00 00    mov    rax,QWORD PTR [rax+0x0]        # PlayerIns
 48 3b 41 18             cmp    rax,QWORD PTR [rcx+0x18]
-0f 85 00 00 00 00       jne    1d &lt;_main+0x1d&gt;
-80 3d 00 00 00 00 01    cmp    BYTE PTR [rip+0x0],0x1        # 24 &lt;_main+0x24&gt;
+0f 85 00 00 00 00       jne    return
+80 3d 00 00 00 00 01    cmp    BYTE PTR [rip+0x0],0x1        # allowedInCombat
 74 19                   je     3f &lt;continue&gt;
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 2d &lt;_main+0x2d&gt;
-48 8b 80 28 03 00 00    mov    rax,QWORD PTR [rax+0x328]
+48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # CSSound
+48 8b 80 28 03 00 00    mov    rax,QWORD PTR [rax+0x328]      # combat state offset (patched per version)
 80 78 04 00             cmp    BYTE PTR [rax+0x4],0x0
 74 05                   je     3f &lt;continue&gt;
-e9 00 00 00 00          jmp    3f &lt;continue&gt;
+e9 00 00 00 00          jmp    return
 
 00000000003f &lt;continue&gt;:
 52                      push   rdx
 41 50                   push   r8
-8b 41 10                mov    eax,DWORD PTR [rcx+0x10]
-4c 8d 05 00 00 00 00    lea    r8,[rip+0x0]        # 4c &lt;continue+0xd&gt;
+8b 41 10                mov    eax,DWORD PTR [rcx+0x10]       # animation id
+4c 8d 05 00 00 00 00    lea    r8,[rip+0x0]        # buff section table
 89 c2                   mov    edx,eax
 48 69 d2 83 de 1b 43    imul   rdx,rdx,0x431bde83
-48 c1 ea 32             shr    rdx,0x32
+48 c1 ea 32             shr    rdx,0x32                       # section = id / 1000000
 41 80 3c 10 00          cmp    BYTE PTR [r8+rdx*1],0x0
-75 23                   jne    83 &lt;match&gt;
-80 3d 00 00 00 00 00    cmp    BYTE PTR [rip+0x0],0x0        # 67 &lt;continue+0x28&gt;
-74 32                   je     9b &lt;exit&gt;
+75 44                   jne    a4 &lt;match&gt;
+80 3d 00 00 00 00 00    cmp    BYTE PTR [rip+0x0],0x0        # consumables enabled
+74 18                   je     81 &lt;notConsumable&gt;
+4c 8d 05 00 00 00 00    lea    r8,[rip+0x0]        # consumable animation list, 0-terminated
 
-000000000069 &lt;disableSpeedUp&gt;:
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 70 &lt;disableSpeedUp+0x7&gt;
+000000000070 &lt;consumableLoop&gt;:
+41 8b 10                mov    edx,DWORD PTR [r8]
+85 d2                   test   edx,edx
+74 0a                   je     81 &lt;notConsumable&gt;
+39 d0                   cmp    eax,edx
+74 29                   je     a4 &lt;match&gt;
+49 83 c0 04             add    r8,0x4
+eb ef                   jmp    70 &lt;consumableLoop&gt;
+
+000000000081 &lt;notConsumable&gt;:
+80 3d 00 00 00 00 00    cmp    BYTE PTR [rip+0x0],0x0        # speedActive
+74 32                   je     bc &lt;exit&gt;
+
+00000000008a &lt;disableSpeedUp&gt;:
+48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # CSFlipper
 c7 80 00 00 00 00 00    mov    DWORD PTR [rax+0x0],0x3f800000
-00 80 3f 
-c6 05 00 00 00 00 00    mov    BYTE PTR [rip+0x0],0x0        # 81 &lt;disableSpeedUp+0x18&gt;
-eb 18                   jmp    9b &lt;exit&gt;
+00 80 3f
+c6 05 00 00 00 00 00    mov    BYTE PTR [rip+0x0],0x0        # speedActive
+eb 18                   jmp    bc &lt;exit&gt;
 
-000000000083 &lt;match&gt;:
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 8a &lt;match+0x7&gt;
+0000000000a4 &lt;match&gt;:
+48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # CSFlipper
 c7 80 00 00 00 00 00    mov    DWORD PTR [rax+0x0],0x40e00000
-00 e0 40 
-c6 05 00 00 00 00 01    mov    BYTE PTR [rip+0x0],0x1        # 9b &lt;exit&gt;
+00 e0 40
+c6 05 00 00 00 00 01    mov    BYTE PTR [rip+0x0],0x1        # speedActive
 
-00000000009b &lt;exit&gt;:
+0000000000bc &lt;exit&gt;:
 41 58                   pop    r8
 5a                      pop    rdx
-e9 00 00 00 00          jmp    a3 &lt;exit+0x8&gt;</value>
+e9 00 00 00 00          jmp    return</value>
     </data>
     <data name="CancelSpeedBuff" xml:space="preserve">
         <value>80 3d 00 00 00 00 01    cmp    BYTE PTR [rip+0x0],0x1        # 7 &lt;_main+0x7&gt;

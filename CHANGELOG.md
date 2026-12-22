@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 Beta builds live on the `beta/1.5.2` branch and are published as GitHub pre-releases.
 
+### Added
+- **Speedy Buffing › Consumables Also**: also speeds up buff consumables. That covers greases, Exalted Flesh, Dried Livers, Boluses and the Flask of Wondrous Physick. Throwing items (knives, Kukri, pots), Golden Runes and Remembrances, Starlight Shards and the other flasks (Estus, Cerulean Tears) keep their normal speed. The animations were measured on 1.07; item use plays the same animations on every weapon. **(fork)**
+
 ### Changed
 - **Beta builds are never offered as an update to people on a release version.** The update check skips pre-releases and beta tags. A beta build shows its full version (for example v1.5.2-beta.1) and only offers an update once its own release version, or a newer one, is out. **(fork)**
 

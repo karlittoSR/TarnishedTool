@@ -339,6 +339,11 @@
                               IsChecked="{Binding IsSpeedBuffInCombatEnabled}"
                               IsEnabled="{Binding IsSpeedBuffEnabled}"
                               Margin="18,2,0,2" />
+                    <CheckBox Content="Consumables Also"
+                              ToolTip="Also speeds up buff consumables: greases, Exalted Flesh, Dried Livers, Boluses and the Flask of Wondrous Physick. Throwing items, Golden Runes and the other flasks keep their normal speed."
+                              IsChecked="{Binding IsSpeedBuffConsumablesEnabled}"
+                              IsEnabled="{Binding IsSpeedBuffEnabled}"
+                              Margin="18,2,0,2" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Margin="10, 0, 0, 0">
                     <StackPanel Orientation="Horizontal">

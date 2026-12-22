@@ -39,6 +39,17 @@ namespace TarnishedTool.Services
         ];
 
         private SpeedBuffMode _currentMode = SpeedBuffMode.Off;
+        private bool _speedBuffConsumables;
+
+        // Item-use animations that count as a buff for Speedy Buffing's Consumables option.
+        // Item use always plays in animation section 0 (a000_05xxxx), whatever the weapon
+        // style, so the full id is the animation number. Measured on 1.07:
+        //   50000 eat a small item (Dried Livers, Boluses)   50060 apply a grease
+        //   50180 eat Exalted Flesh                          50210 drink the Wondrous Physick
+        // Deliberately left out: 50010 crush (Golden Runes, Remembrances), 50070/50080
+        // throws (knives, Kukri, pots), 50110-50112 the other flasks (Estus, Cerulean),
+        // 50520 Starlight Shards.
+        private static readonly int[] ConsumableBuffAnimations = [50000, 50060, 50180, 50210];
         
         private static readonly byte[] BuffPrefixTable = BuildBuffPrefixTable();
         
@@ -743,6 +754,15 @@ namespace TarnishedTool.Services
             _currentMode = mode;
         }
 
+        // Consumables: also speed up the item-use animations in ConsumableBuffAnimations.
+        // A cave flag the hook reads, so it can change while the hook is in place.
+        public void SetSpeedBuffConsumables(bool isEnabled)
+        {
+            _speedBuffConsumables = isEnabled;
+            if (CodeCaveOffsets.Base == IntPtr.Zero) return;
+            memoryService.Write(CodeCaveOffsets.Base + CodeCaveOffsets.SpeedBuffConsumables, isEnabled);
+        }
+
         private void InstallSpeedyBuffingHook(nint code, nint speedActiveFlag)
         {
             var idTable = CodeCaveOffsets.Base + CodeCaveOffsets.TimeActBuffTable;
@@ -751,6 +771,13 @@ namespace TarnishedTool.Services
             memoryService.Write(speedActiveFlag, false);
 
             var allowedInCombat = CodeCaveOffsets.Base + CodeCaveOffsets.AllowSpeedBuffInCombat;
+            var consumablesFlag = CodeCaveOffsets.Base + CodeCaveOffsets.SpeedBuffConsumables;
+            var consumableAnims = CodeCaveOffsets.Base + CodeCaveOffsets.ConsumableBuffAnims;
+
+            var animList = new byte[(ConsumableBuffAnimations.Length + 1) * 4];
+            Buffer.BlockCopy(ConsumableBuffAnimations, 0, animList, 0, ConsumableBuffAnimations.Length * 4);
+            memoryService.WriteBytes(consumableAnims, animList);
+            memoryService.Write(consumablesFlag, _speedBuffConsumables);
 
             var bytes = AsmLoader.GetAsmBytes(AsmScript.SpeedBuff);
             
@@ -761,19 +788,21 @@ namespace TarnishedTool.Services
                 (code + 0x26, CSSound.Base, 7, 0x26 + 3),
                 (code + 0x3A, Hooks.SpeedyBuff + 5, 5, 0x3A + 1),
                 (code + 0x45, idTable, 7, 0x45 + 3),
-                (code + 0x60, speedActiveFlag, 7, 0x60 + 2),
-                (code + 0x69, CSFlipperImp.Base, 7, 0x69 + 3),
-                (code + 0x7A, speedActiveFlag, 7, 0x7A + 2),
-                (code + 0x83, CSFlipperImp.Base, 7, 0x83 + 3),
-                (code + 0x94, speedActiveFlag, 7, 0x94 + 2),
-                (code + 0x9E, Hooks.SpeedyBuff + 5, 5, 0x9E + 1)
+                (code + 0x60, consumablesFlag, 7, 0x60 + 2),
+                (code + 0x69, consumableAnims, 7, 0x69 + 3),
+                (code + 0x81, speedActiveFlag, 7, 0x81 + 2),
+                (code + 0x8A, CSFlipperImp.Base, 7, 0x8A + 3),
+                (code + 0x9B, speedActiveFlag, 7, 0x9B + 2),
+                (code + 0xA4, CSFlipperImp.Base, 7, 0xA4 + 3),
+                (code + 0xB5, speedActiveFlag, 7, 0xB5 + 2),
+                (code + 0xBF, Hooks.SpeedyBuff + 5, 5, 0xBF + 1)
             ]);
             
             AsmHelper.WriteImmediateDwords(bytes, [
                 (WorldChrMan.PlayerIns, 0xC + 3),
                 (CSSound.CombatStateOffset, 0x2D + 3),
-                (CSFlipperImp.GameSpeed, 0x70 + 2),
-                (CSFlipperImp.GameSpeed, 0x8A + 2),
+                (CSFlipperImp.GameSpeed, 0x91 + 2),
+                (CSFlipperImp.GameSpeed, 0xAB + 2),
             ]);
             
             memoryService.WriteBytes(code, bytes);
