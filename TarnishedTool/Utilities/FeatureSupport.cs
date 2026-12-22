@@ -37,6 +37,13 @@ public static class FeatureSupport
     // nothing gets greyed out for it. Worth naming when listing what is missing.
     public static bool IsRefreshFromStorageSupported => Functions.RefreshFromStorage != 0;
 
+    // Segment Timer gold line: needs the game's debug line renderer. Counts as supported
+    // until a game has been scanned, so the setting stays editable without the game.
+    public static bool IsGoldLineSupported =>
+        !EzDraw.Scanned || (EzDraw.RendMan != 0 && EzDraw.DrawLine != 0);
+
+    public static bool IsGoldLineUnsupported => !IsGoldLineSupported;
+
     // Human names for what cannot run on the current game build, for the notice
     // the user actually reads -- raw address symbols mean nothing to a runner.
     public static IReadOnlyList<string> UnavailableFeatures()
@@ -49,6 +56,7 @@ public static class FeatureSupport
         if (!IsAiScriptSupported) unavailable.Add("Inject AI Script");
         if (!IsChrInsWarpSupported) unavailable.Add("Warp to an entity, in the ChrIns window");
         if (!IsRefreshFromStorageSupported) unavailable.Add("The refill step of the Rest actions");
+        if (!IsGoldLineSupported) unavailable.Add("Gold line in game, in the Segment Timer");
 
         return unavailable;
     }
@@ -60,6 +68,8 @@ public static class FeatureSupport
         Raise(nameof(IsFreezeHealthSupported));
         Raise(nameof(IsAiScriptSupported));
         Raise(nameof(IsChrInsWarpSupported));
+        Raise(nameof(IsGoldLineSupported));
+        Raise(nameof(IsGoldLineUnsupported));
     }
 
     private static void Raise(string propertyName) =>

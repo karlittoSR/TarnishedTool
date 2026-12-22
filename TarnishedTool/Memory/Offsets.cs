@@ -1040,6 +1040,9 @@ namespace TarnishedTool.Memory
 
             // CSEzDraw::draw_line(CSEzDraw* self, HavokPosition* from, HavokPosition* to).
             public static nint DrawLine;
+
+            // A game has been scanned for the two above (they may still be 0).
+            public static bool Scanned;
         }
 
         public static class Hooks

@@ -486,6 +486,7 @@ namespace TarnishedTool.Memory
         {
             EzDraw.RendMan = 0;
             EzDraw.DrawLine = 0;
+            EzDraw.Scanned = true;
             var moduleBase = memoryService.BaseAddress;
             var moduleEnd = moduleBase + 0x8000000;
             bool InModule(nint a) => a > moduleBase && a < moduleEnd;

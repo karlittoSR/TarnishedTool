@@ -5,6 +5,7 @@
                        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                        xmlns:controls="clr-namespace:TarnishedTool.Controls"
                        xmlns:windows="clr-namespace:TarnishedTool.Views.Windows"
+                       xmlns:utilities="clr-namespace:TarnishedTool.Utilities"
                        mc:Ignorable="d"
                        Style="{StaticResource DefaultWindowStyle}"
                        WindowStyle="None"
@@ -35,6 +36,8 @@
                       VerticalAlignment="Center"
                       Margin="10,0,0,0"
                       IsChecked="{Binding ShowGoldLine}"
+                      IsEnabled="{Binding Path=(utilities:FeatureSupport.IsGoldLineSupported)}"
+                      ToolTipService.ShowOnDisabled="True"
                       ToolTipService.ShowDuration="30000">
                 <CheckBox.ToolTip>
                     <StackPanel MaxWidth="340">
@@ -43,6 +46,10 @@
                         </TextBlock>
                         <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" FontWeight="Bold">
                             Saved Segments: if a segment's PB was set before the line was recorded, nothing appears. Beat the PB once to record its line.
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Foreground="OrangeRed"
+                                   Visibility="{Binding Path=(utilities:FeatureSupport.IsGoldLineUnsupported), Converter={StaticResource BoolToVisibilityConverter}}">
+                            Not available on this game version: its line renderer was not found.
                         </TextBlock>
                     </StackPanel>
                 </CheckBox.ToolTip>
