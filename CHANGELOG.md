@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.5.2-beta] - Unreleased
+
+Beta builds live on the `beta/1.5.2` branch and are published as GitHub pre-releases.
+
+### Changed
+- **Beta builds are never offered as an update to people on a release version.** The update check skips pre-releases and beta tags. A beta build shows its full version (for example v1.5.2-beta.1) and only offers an update once its own release version, or a newer one, is out. **(fork)**
+
 ## [v1.5.1] - 2026-12-21
 
 Upstream Tarnished Tool v1.2.1, v1.2.2, v1.2.3 and its later fixes (up to December 15, 2026) merged into the fork. Everything below comes from [borgCode/TarnishedTool](https://github.com/borgCode/TarnishedTool) unless marked **(fork)**. The Speedrun Edition features are unchanged.

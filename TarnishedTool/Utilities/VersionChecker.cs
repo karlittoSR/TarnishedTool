@@ -12,13 +12,28 @@ using System.Windows.Media;
 
 public static class VersionChecker
 {
+    // Betas carry a pre-release suffix in AssemblyInformationalVersion ("1.5.2-beta.1"), keep
+    // the plain number of the version they lead to in AssemblyVersion ("1.5.2.0"), and are
+    // published on GitHub as pre-releases. releases/latest never returns a pre-release, so
+    // stable builds are never offered a beta. A beta does not nag its testers about the
+    // stable release it is ahead of; it only says when its own final version (or a newer
+    // one) is out.
+    public static string InformationalVersion =>
+        Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion;
+
+    public static bool IsBetaBuild => InformationalVersion?.Contains("-") == true;
+
     public static async Task<(bool hasUpdate, bool checkFailed, Version currentVersion, Version webVersion)>
         CheckForUpdate()
     {
         try
         {
-            var currentVersion = Assembly.GetEntryAssembly()?.GetName().Version;
-            if (currentVersion == null) return (false, true, null, null);
+            var assemblyVersion = Assembly.GetEntryAssembly()?.GetName().Version;
+            if (assemblyVersion == null) return (false, true, null, null);
+            // Compared on three parts: "1.5.2" from a tag has no revision, and a Version
+            // without one sorts below the same number with ".0".
+            var currentVersion = new Version(assemblyVersion.Major, assemblyVersion.Minor, assemblyVersion.Build);
 
             var client = new HttpClient();
             client.DefaultRequestHeaders.UserAgent.Add(
@@ -36,9 +51,15 @@ public static class VersionChecker
             if (quoteStart == -1 || quoteEnd == -1) return (false, true, currentVersion, null);
 
             var tag = response.Substring(quoteStart, quoteEnd - quoteStart).TrimStart('v', 'V');
-            var webVersion = new Version(tag);
 
-            return (webVersion > currentVersion, false, currentVersion, webVersion);
+            // A beta published by mistake as a full release is still never offered.
+            if (tag.Contains("-") || IsMarkedPrerelease(response)) return (false, false, currentVersion, null);
+
+            var webVersion = new Version(tag);
+            webVersion = new Version(webVersion.Major, webVersion.Minor, Math.Max(webVersion.Build, 0));
+
+            bool hasUpdate = IsBetaBuild ? webVersion >= currentVersion : webVersion > currentVersion;
+            return (hasUpdate, false, currentVersion, webVersion);
         }
         catch (Exception ex)
         {
@@ -46,6 +67,17 @@ public static class VersionChecker
             return (false, true, null, null);
         }
     }
+
+    private static bool IsMarkedPrerelease(string json)
+    {
+        int index = json.IndexOf("\"prerelease\":", StringComparison.OrdinalIgnoreCase);
+        if (index == -1) return false;
+        var rest = json.Substring(index + "\"prerelease\":".Length).TrimStart();
+        return rest.StartsWith("true", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string CurrentVersionText(Version version) =>
+        IsBetaBuild ? $"v{InformationalVersion}" : $"v{version.Major}.{version.Minor}.{version.Build}";
 
     public static async void CheckForUpdates(Window parentWindow, bool showNoUpdateMessage = false)
     {
@@ -106,8 +138,9 @@ public static class VersionChecker
 
         var message = new TextBlock
         {
-            Text =
-                $"A new version (v{webVersion.Major}.{webVersion.Minor}.{webVersion.Build}) is available!\nCurrent version: v{currentVersion.Major}.{currentVersion.Minor}.{currentVersion.Build}",
+            Text = IsBetaBuild
+                ? $"The release version (v{webVersion.Major}.{webVersion.Minor}.{webVersion.Build}) is out!\nYou are on the beta {CurrentVersionText(currentVersion)}."
+                : $"A new version (v{webVersion.Major}.{webVersion.Minor}.{webVersion.Build}) is available!\nCurrent version: {CurrentVersionText(currentVersion)}",
             Foreground = (SolidColorBrush)Application.Current.Resources["TextBrush"],
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(20, 10, 20, 10),
@@ -209,7 +242,7 @@ public static class VersionChecker
         var currentVersion = Assembly.GetEntryAssembly()?.GetName().Version;
         if (currentVersion != null)
         {
-            appVersion.Text = $"v{currentVersion.Major}.{currentVersion.Minor}.{currentVersion.Build}";
+            appVersion.Text = CurrentVersionText(currentVersion);
         }
     }
 }
