@@ -1031,6 +1031,17 @@ namespace TarnishedTool.Memory
             public static int CombatStateOffset;
         }
 
+        // The game's own debug line renderer (CSEzDraw), used for the Segment Timer gold line.
+        // Both found by AobScanner.ScanVersionDependentFields; 0 when not found.
+        public static class EzDraw
+        {
+            // Address of the global that holds the RendMan pointer; [RendMan+0x28] = CSEzDraw.
+            public static nint RendMan;
+
+            // CSEzDraw::draw_line(CSEzDraw* self, HavokPosition* from, HavokPosition* to).
+            public static nint DrawLine;
+        }
+
         public static class Hooks
         {
             public static nint UpdateCoords;

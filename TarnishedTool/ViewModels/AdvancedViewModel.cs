@@ -56,7 +56,8 @@ public class AdvancedViewModel : BaseViewModel
         IChrInsService chrInsService, IAiWindowService aiWindowService,
         IEventService eventService, IEventLogReader eventLogReader,
         IHotkeyNotificationService notificationService = null,
-        ICharacterSnapshotService characterSnapshotService = null)
+        ICharacterSnapshotService characterSnapshotService = null,
+        IGoldLineService goldLineService = null)
     {
         _itemService = itemService;
         _spEffectService = spEffectService;
@@ -87,7 +88,8 @@ public class AdvancedViewModel : BaseViewModel
         _paramEditorViewModel = new ParamEditorViewModel(paramRepository, paramService, reminderService);
         _chrInsWindowViewModel = new ChrInsWindowViewModel(stateService, gameTickService, playerService, chrInsService, aiWindowService);
         _lineComparisonViewModel = new LineComparisonViewModel(
-            playerService, stateService, eventService, eventLogReader, characterSnapshotService);
+            playerService, stateService, eventService, eventLogReader, characterSnapshotService,
+            goldLineService);
 
         // Segment hotkeys dereference the comparison view model. Register them
         // only after that complete object graph (including Saved Segments) exists.

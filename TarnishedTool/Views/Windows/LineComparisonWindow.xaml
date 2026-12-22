@@ -31,6 +31,13 @@
         <controls:TitleBar Grid.Row="0" Title="Segment Timer" />
 
         <Grid Grid.Row="1">
+            <CheckBox HorizontalAlignment="Left"
+                      VerticalAlignment="Center"
+                      Margin="10,0,0,0"
+                      IsChecked="{Binding ShowGoldLine}"
+                      ToolTip="Draws the gold attempt's path in game, growing at the pace it was run. Recorded for this session's attempts only.">
+                Gold line in game
+            </CheckBox>
             <CheckBox x:Name="AlwaysOnTopCheckBox"
                       HorizontalAlignment="Right"
                       VerticalAlignment="Center"

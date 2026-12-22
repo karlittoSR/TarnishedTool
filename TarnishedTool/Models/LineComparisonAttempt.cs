@@ -18,6 +18,9 @@ public class LineComparisonAttempt : INotifyPropertyChanged
     public uint ResultMs => _resultMs;
     public string ResultText => TimeFormatter.Mmssmmm(ResultMs);
 
+    // Where the player went during this attempt (session only). Null for saved rows.
+    public System.Collections.Generic.IReadOnlyList<PathSample> Path { get; set; }
+
     public LineComparisonAttempt(int number, string name, uint resultMs,
         bool isPersistentPb = false, bool isReference = false)
     {

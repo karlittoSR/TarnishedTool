@@ -144733,4 +144733,103 @@ c3                               ret</value>
 78905
 78906</value>
     </data>
+    <data name="GoldLineDraw" xml:space="preserve">
+        <value>53                          push rbx
+56                          push rsi
+57                          push rdi
+41 54                       push r12
+48 83 ec 38                 sub rsp, 0x38                           # 0x20 shadow + 2 stack args, keeps rsp 16-aligned
+48 8d 1d f0 fe ff ff        lea rbx, [rip - 0x110]
+33 c9                       xor ecx, ecx
+33 d2                       xor edx, edx
+41 b8 02 00 00 00           mov r8d, 2                              # CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+41 b9 03 00 1f 00           mov r9d, 0x1f0003                       # TIMER_ALL_ACCESS
+ff 53 20                    call qword ptr [rbx + 0x20]              # CreateWaitableTimerExW
+48 85 c0                    test rax, rax
+0f 85 19 00 00 00           jne 0x145
+33 c9                       xor ecx, ecx
+33 d2                       xor edx, edx
+45 33 c0                    xor r8d, r8d
+41 b9 03 00 1f 00           mov r9d, 0x1f0003
+ff 53 20                    call qword ptr [rbx + 0x20]              # CreateWaitableTimerExW
+48 85 c0                    test rax, rax
+0f 84 03 01 00 00           je 0x248
+48 89 43 48                 mov qword ptr [rbx + 0x48], rax         # timer handle
+83 3b 00                    cmp dword ptr [rbx], 0                  # stop flag
+0f 85 ef 00 00 00           jne 0x241
+48 8b 4b 48                 mov rcx, qword ptr [rbx + 0x48]
+48 8d 53 40                 lea rdx, [rbx + 0x40]                   # due time (relative, 100ns)
+45 33 c0                    xor r8d, r8d
+45 33 c9                    xor r9d, r9d
+48 c7 44 24 20 00 00 00 00  mov qword ptr [rsp + 0x20], 0
+48 c7 44 24 28 00 00 00 00  mov qword ptr [rsp + 0x28], 0
+ff 53 28                    call qword ptr [rbx + 0x28]              # SetWaitableTimer
+48 8b 4b 48                 mov rcx, qword ptr [rbx + 0x48]
+ba ff ff ff ff              mov edx, 0xffffffff
+ff 53 30                    call qword ptr [rbx + 0x30]              # WaitForSingleObject
+48 8b 43 10                 mov rax, qword ptr [rbx + 0x10]         # address of the RendMan global
+48 8b 00                    mov rax, qword ptr [rax]
+48 85 c0                    test rax, rax
+0f 84 b8 ff ff ff           je 0x149
+48 8b 70 28                 mov rsi, qword ptr [rax + 0x28]         # CSEzDraw
+48 85 f6                    test rsi, rsi
+0f 84 ab ff ff ff           je 0x149
+8b 46 20                    mov eax, dword ptr [rsi + 0x20]         # current_buffer_index
+3b 43 08                    cmp eax, dword ptr [rbx + 8]
+0f 84 9f ff ff ff           je 0x149
+89 43 08                    mov dword ptr [rbx + 8], eax
+83 7b 70 00                 cmp dword ptr [rbx + 0x70], 0           # ttl: the tool refreshes it, so the line vanishes if the tool stops
+0f 84 92 ff ff ff           je 0x149
+ff 4b 70                    dec dword ptr [rbx + 0x70]
+8b 7b 04                    mov edi, dword ptr [rbx + 4]            # vertex count
+85 ff                       test edi, edi
+0f 84 84 ff ff ff           je 0x149
+48 8b 4e 10                 mov rcx, qword ptr [rsi + 0x10]         # buffer 0
+e8 86 00 00 00              call 0x254
+48 8b 4e 18                 mov rcx, qword ptr [rsi + 0x18]         # buffer 1
+e8 7d 00 00 00              call 0x254
+4c 8d a3 00 10 00 00        lea r12, [rbx + 0x1000]                 # vertices
+ff cf                       dec edi                                 # segments
+85 ff                       test edi, edi
+0f 84 31 00 00 00           je 0x219
+41 83 7c 24 0c 00           cmp dword ptr [r12 + 0xc], 0            # w = 0: point from another map, no segment
+0f 84 1a 00 00 00           je 0x20e
+41 83 7c 24 1c 00           cmp dword ptr [r12 + 0x1c], 0
+0f 84 0e 00 00 00           je 0x20e
+48 8b ce                    mov rcx, rsi
+49 8b d4                    mov rdx, r12
+4d 8d 44 24 10              lea r8, [r12 + 0x10]
+ff 53 18                    call qword ptr [rbx + 0x18]              # CSEzDraw::draw_line
+49 83 c4 10                 add r12, 0x10
+ff cf                       dec edi
+e9 c7 ff ff ff              jmp 0x1e0
+83 7b 0c 00                 cmp dword ptr [rbx + 0xc], 0            # head enabled
+0f 84 26 ff ff ff           je 0x149
+41 83 7c 24 0c 00           cmp dword ptr [r12 + 0xc], 0
+0f 84 1a ff ff ff           je 0x149
+48 8b ce                    mov rcx, rsi
+49 8b d4                    mov rdx, r12                            # last vertex
+4c 8d 43 60                 lea r8, [rbx + 0x60]                    # head position
+ff 53 18                    call qword ptr [rbx + 0x18]              # CSEzDraw::draw_line
+e9 08 ff ff ff              jmp 0x149
+48 8b 4b 48                 mov rcx, qword ptr [rbx + 0x48]
+ff 53 38                    call qword ptr [rbx + 0x38]              # CloseHandle
+48 83 c4 38                 add rsp, 0x38
+41 5c                       pop r12
+5f                          pop rdi
+5e                          pop rsi
+5b                          pop rbx
+33 c0                       xor eax, eax
+c3                          ret
+48 85 c9                    test rcx, rcx
+0f 84 20 00 00 00           je 0x27d
+48 8b 49 40                 mov rcx, qword ptr [rcx + 0x40]         # ez_draw_state
+48 85 c9                    test rcx, rcx
+0f 84 13 00 00 00           je 0x27d
+0f 28 43 50                 movaps xmm0, xmmword ptr [rbx + 0x50]      # gold
+0f 11 41 40                 movups xmmword ptr [rcx + 0x40], xmm0      # line_color
+0f 11 41 50                 movups xmmword ptr [rcx + 0x50], xmm0      # fill_color
+81 49 10 00 03 00 00        or dword ptr [rcx + 0x10], 0x300       # draw_flags: line_color | fill_color
+c3                          ret</value>
+    </data>
 </root>

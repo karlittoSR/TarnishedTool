@@ -3524,6 +3524,15 @@ namespace TarnishedTool.Properties {
         }
         
         /// <summary>
+        ///   Gold line draw thread (Segment Timer): re-issues CSEzDraw::draw_line every game frame.
+        /// </summary>
+        internal static string GoldLineDraw {
+            get {
+                return ResourceManager.GetString("GoldLineDraw", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 0,40033838,Albinauric Ashes,1,600,1
         ///0,40033068,Ancestral Follower Ashes,1,600,1
         ///1,4021CC58,Ancient Dragon Florissax,1,600,1

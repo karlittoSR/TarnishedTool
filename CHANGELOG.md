@@ -8,6 +8,7 @@ Beta builds live on the `beta/1.5.2` branch and are published as GitHub pre-rele
 
 ### Added
 - **Speedy Buffing › Consumables Also**: also speeds up buff consumables. That covers greases, Exalted Flesh, Dried Livers, Boluses and the Flask of Wondrous Physick. Throwing items (knives, Kukri, pots), Golden Runes and Remembrances, Starlight Shards and the other flasks (Estus, Cerulean Tears) keep their normal speed. The animations were measured on 1.07; item use plays the same animations on every weapon. **(fork)**
+- **Segment Timer › Gold line in game**: draws the gold attempt's path in the game world, as a golden line at the player's feet. During an attempt the line grows at the pace of the gold run, like a racing ghost, so you can see whether you are ahead or behind. Once the attempt ends, the whole line stays visible until the next attempt is armed. It uses the game's own debug line renderer, so nothing is drawn outside the game. Paths are recorded for this session's attempts only. A PB loaded from Saved Segments has no path yet, so no line is drawn while it is the gold. Off by default. **(fork)**
 
 ### Changed
 - **Beta builds are never offered as an update to people on a release version.** The update check skips pre-releases and beta tags. A beta build shows its full version (for example v1.5.2-beta.1) and only offers an update once its own release version, or a newer one, is out. **(fork)**

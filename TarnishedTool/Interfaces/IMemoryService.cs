@@ -29,6 +29,12 @@ public interface IMemoryService
 
     void RunThread(nint address, uint timeout = uint.MaxValue);
 
+    // Starts a game thread without waiting for it. Returns its handle, or 0 on failure.
+    nint StartThread(nint address);
+
+    // Waits for a thread from StartThread to end, then closes its handle. True if it ended.
+    bool JoinThread(nint threadHandle, uint timeoutMs);
+
     void AllocateAndExecute(byte[] shellcode);
     void AllocCodeCave();
 

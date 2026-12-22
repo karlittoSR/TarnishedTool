@@ -108,6 +108,7 @@ public class SettingsManager
     public bool SavedLinesAlwaysOnTop { get; set; }
     public string SegmentLibraryId { get; set; } = "";
     public bool ResetZoneOnRestore { get; set; }
+    public bool SegmentGoldLine { get; set; }
     public double AiOverlayToolbarLeft { get; set; }
     public double AiOverlayToolbarTop { get; set; }
 

@@ -463,6 +463,8 @@ namespace TarnishedTool.Memory
         // tables do not carry. Read from the game code on every version.
         public void ScanVersionDependentFields()
         {
+            ScanEzDraw();
+
             CSSound.CombatStateOffset = 0;
             var anchor = FindAddressByPattern(Pattern.CSSoundCombatStateAnchor);
             if (anchor == IntPtr.Zero) return;
@@ -475,6 +477,27 @@ namespace TarnishedTool.Memory
 
 #if DEBUG
             Console.WriteLine($@"CSSound.CombatStateOffset: 0x{CSSound.CombatStateOffset:X}");
+#endif
+        }
+
+        // The Segment Timer gold line calls the game's debug line renderer. A wrong address
+        // would crash the game, so both are only kept when they point inside the module.
+        private void ScanEzDraw()
+        {
+            EzDraw.RendMan = 0;
+            EzDraw.DrawLine = 0;
+            var moduleBase = memoryService.BaseAddress;
+            var moduleEnd = moduleBase + 0x8000000;
+            bool InModule(nint a) => a > moduleBase && a < moduleEnd;
+
+            var rendMan = FindAddressByPattern(Pattern.EzDrawRendMan);
+            var drawLine = FindAddressByPattern(Pattern.EzDrawLine);
+            if (!InModule(rendMan) || !InModule(drawLine)) return;
+            EzDraw.RendMan = rendMan;
+            EzDraw.DrawLine = drawLine;
+
+#if DEBUG
+            Console.WriteLine($@"EzDraw.RendMan: base+0x{rendMan - moduleBase:X}  DrawLine: base+0x{drawLine - moduleBase:X}");
 #endif
         }
 

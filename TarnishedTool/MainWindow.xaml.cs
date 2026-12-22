@@ -28,6 +28,7 @@ namespace TarnishedTool
         private HookManager _hookManager;
         private HotkeyManager _hotkeyManager;
         private IReminderService _reminderService;
+        private IGoldLineService _goldLineService;
 
         private PlayerViewModel _playerViewModel;
         private EnemyViewModel _enemyViewModel;
@@ -93,6 +94,7 @@ namespace TarnishedTool
             IAiService aiService = new AiService(_memoryService);
             IAiWindowService aiWindowService = new AiWindowService(aiService, gameTickService, spEffectService);
             IDamageService damageService = new DamageService(_memoryService, _hookManager, reminderService);
+            _goldLineService = new GoldLineService(_memoryService);
 
             // Create notification service
             IHotkeyNotificationService hotkeyNotificationService = new HotkeyNotificationService();
@@ -154,7 +156,8 @@ namespace TarnishedTool
                 hotkeyManager, gameTickService, reminderService, aiService,
                 utilityService, chrInsService, aiWindowService, eventService, eventLogReader,
                 hotkeyNotificationService,
-                characterSnapshotService
+                characterSnapshotService,
+                _goldLineService
             );
 
             // Wire the Line Comparison "Reset zone on Restore to Start" toggle to the
@@ -345,6 +348,7 @@ namespace TarnishedTool
                 // Clear it so nothing (hotkeys, toggles) can use the stale address after
                 // the game is relaunched but before a new cave is allocated.
                 CodeCaveOffsets.Base = IntPtr.Zero;
+                _goldLineService.Forget();
                 _stateService.Publish(State.Detached);
                 IsAttachedText.Text = "Not attached";
                 IsAttachedText.Foreground = (SolidColorBrush)Application.Current.Resources["NotAttachedBrush"];
@@ -424,6 +428,9 @@ namespace TarnishedTool
             try { _reminderService.RestoreReminder(); } catch { }
 
             try { _hookManager.UninstallAllHooks(); } catch { }
+
+            // Ends the Segment Timer gold line thread before its memory goes away.
+            try { _goldLineService.Stop(); } catch { }
 
             try
             {

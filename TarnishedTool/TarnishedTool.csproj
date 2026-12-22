@@ -274,6 +274,7 @@
         <Compile Include="Interfaces\IEzStateService.cs" />
         <Compile Include="Interfaces\IFlaskService.cs" />
         <Compile Include="Interfaces\IGameTickService.cs" />
+        <Compile Include="Interfaces\IGoldLineService.cs" />
         <Compile Include="Interfaces\IHotkeyNotificationService.cs" />
         <Compile Include="Interfaces\ICharacterSnapshotService.cs" />
         <Compile Include="Interfaces\IEquipService.cs" />
@@ -351,6 +352,7 @@
         <Compile Include="Services\EzStateService.cs" />
         <Compile Include="Services\FlaskService.cs" />
         <Compile Include="Services\GameTickService.cs" />
+        <Compile Include="Services\GoldLineService.cs" />
         <Compile Include="Services\HotkeyNotificationService.cs" />
         <Compile Include="Models\CharacterSnapshot.cs" />
         <Compile Include="Models\EquipmentSnapshot.cs" />
@@ -384,6 +386,7 @@
         <Compile Include="Utilities\EnumUtil.cs" />
         <Compile Include="Utilities\PatchManager.cs" />
         <Compile Include="Utilities\PositionUtils.cs" />
+        <Compile Include="Utilities\GoldLinePath.cs" />
         <Compile Include="Utilities\SlopeTracker.cs" />
         <Compile Include="Utilities\DataLoader.cs" />
         <Compile Include="Utilities\ExeManager.cs" />

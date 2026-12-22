@@ -70,13 +70,21 @@ public class LineComparisonViewModel : BaseViewModel
     private bool _isWindowOpen;
     private bool _flagMonitorActive;
 
+    // Path of the attempt being run, sampled every tick; given to the attempt when it
+    // finishes. The gold attempt's path is drawn in game (null when not supported).
+    private List<PathSample> _recording;
+    private uint _lastElapsed;
+    private readonly GoldLinePath _goldLinePath;
+
     // Raised when a recorded attempt beats the previous best (never on the first attempt).
     public event Action NewBest;
 
     public LineComparisonViewModel(IPlayerService playerService,
         IStateService stateService, IEventService eventService, IEventLogReader eventLogReader,
-        ICharacterSnapshotService characterSnapshotService = null)
+        ICharacterSnapshotService characterSnapshotService = null, IGoldLineService goldLineService = null)
     {
+        if (goldLineService != null) _goldLinePath = new GoldLinePath(goldLineService);
+        _showGoldLine = SettingsManager.Default.SegmentGoldLine;
         _playerService = playerService;
         _characterSnapshotService = characterSnapshotService;
         _eventService = eventService;
@@ -281,6 +289,20 @@ public class LineComparisonViewModel : BaseViewModel
         set => SetProperty(ref _selectedAttempt, value);
     }
 
+    // Draws the gold attempt's path in game, growing at the pace it was run.
+    private bool _showGoldLine;
+    public bool ShowGoldLine
+    {
+        get => _showGoldLine;
+        set
+        {
+            if (!SetProperty(ref _showGoldLine, value)) return;
+            SettingsManager.Default.SegmentGoldLine = value;
+            SettingsManager.Default.Save();
+            if (!value) HideGoldLine();
+        }
+    }
+
     #endregion
 
     public void NotifyWindowOpen()
@@ -296,6 +318,7 @@ public class LineComparisonViewModel : BaseViewModel
         _isWindowOpen = false;
         UpdateFlagMonitor();
         _comparisonTimer.Stop();
+        HideGoldLine();
     }
 
     public void SetStart()
@@ -775,7 +798,7 @@ public class LineComparisonViewModel : BaseViewModel
         var name = string.IsNullOrWhiteSpace(NextAttemptName) ? $"Attempt {number}" : NextAttemptName.Trim();
         if (name.Length > MaxNameLength) name = name.Substring(0, MaxNameLength);
 
-        Attempts.Add(new LineComparisonAttempt(number, name, result));
+        Attempts.Add(new LineComparisonAttempt(number, name, result) { Path = TakeRecording() });
 
         // Live PB: if a saved line is loaded and this attempt beats its stored
         // best, update it and persist. When this session started with a persistent
@@ -835,6 +858,7 @@ public class LineComparisonViewModel : BaseViewModel
     private void ReArm()
     {
         _flagFinishPending = false;
+        _recording = null;
         if (TryBuildDefinition(out _))
         {
             _phase = Phase.Armed;
@@ -852,8 +876,11 @@ public class LineComparisonViewModel : BaseViewModel
     {
         try
         {
-            if (!CanOperate) return;
-            if (!TryBuildDefinition(out _)) return;
+            if (!CanOperate || !TryBuildDefinition(out _))
+            {
+                HideGoldLine();
+                return;
+            }
 
             // While a reset (warp/reload) runs, don't advance the phase machine —
             // transient positions during a quitout would false-start the timer.
@@ -901,6 +928,8 @@ public class LineComparisonViewModel : BaseViewModel
                         }
                         _phase = Phase.Running;
                         PhaseText = "Running";
+                        _lastElapsed = 0;
+                        _recording = new List<PathSample> { PathSample.From(0, current) };
                     }
                     break;
 
@@ -915,6 +944,8 @@ public class LineComparisonViewModel : BaseViewModel
                     }
 
                     LiveTimeText = FormatMs(igt - _startIgt);
+                    _lastElapsed = igt - _startIgt;
+                    RecordSample(_lastElapsed, current);
 
                     if (IsEventFlagFinish)
                     {
@@ -926,8 +957,46 @@ public class LineComparisonViewModel : BaseViewModel
                     }
                     break;
             }
+
+            UpdateGoldLine(current);
         }
         catch { }
+    }
+
+    private void RecordSample(uint elapsedMs, Position position)
+    {
+        if (_recording == null) return;
+        if (_recording.Count > 0 && _recording[_recording.Count - 1].TimeMs >= elapsedMs) return;
+        _recording.Add(PathSample.From(elapsedMs, position));
+    }
+
+    private IReadOnlyList<PathSample> TakeRecording()
+    {
+        var path = _recording;
+        _recording = null;
+        return path != null && path.Count >= 2 ? path : null;
+    }
+
+    // While running, the gold path grows at the pace of the gold run; once finished it
+    // stays whole until the next attempt is armed.
+    private void UpdateGoldLine(Position player)
+    {
+        if (_goldLinePath == null || !_goldLinePath.IsSupported) return;
+
+        var goldPath = _showGoldLine ? Attempts.FirstOrDefault(a => a.IsBest)?.Path : null;
+        if (goldPath == null || (_phase != Phase.Running && _phase != Phase.Finished))
+        {
+            HideGoldLine();
+            return;
+        }
+
+        _goldLinePath.Show(goldPath, player, _playerService.GetPlayerPos(),
+            _phase == Phase.Running ? _lastElapsed : null);
+    }
+
+    private void HideGoldLine()
+    {
+        try { _goldLinePath?.Hide(); } catch { }
     }
 
     private static float Distance(Position a, Position b)

@@ -165,6 +165,17 @@ namespace TarnishedTool.Services
             Kernel32.CloseHandle(thread);
         }
 
+        public nint StartThread(nint address) =>
+            Kernel32.CreateRemoteThread(ProcessHandle, IntPtr.Zero, 0, address, IntPtr.Zero, 0, IntPtr.Zero);
+
+        public bool JoinThread(nint threadHandle, uint timeoutMs)
+        {
+            if (threadHandle == IntPtr.Zero) return true;
+            uint waitResult = Kernel32.WaitForSingleObject(threadHandle, timeoutMs);
+            Kernel32.CloseHandle(threadHandle);
+            return waitResult == 0;
+        }
+
         private bool RunThreadAndWaitForCompletion(IntPtr address, uint timeout = 0xFFFFFFFF)
         {
             IntPtr thread = Kernel32.CreateRemoteThread(ProcessHandle, IntPtr.Zero, 0, address, IntPtr.Zero, 0, IntPtr.Zero);
