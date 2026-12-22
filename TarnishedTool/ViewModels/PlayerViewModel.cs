@@ -349,6 +349,8 @@ namespace TarnishedTool.ViewModels
                     return;
 
                 _playerService.SetSpeedBuffMode(value);
+                // Sub-options go off with Speedy Buffing (Allow in Combat is part of the mode).
+                if (value == SpeedBuffMode.Off) IsSpeedBuffConsumablesEnabled = false;
 
                 OnPropertyChanged(nameof(IsSpeedBuffEnabled));
                 OnPropertyChanged(nameof(IsSpeedBuffInCombatEnabled));
