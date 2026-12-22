@@ -64,7 +64,7 @@ public sealed class GoldLinePath(IGoldLineService goldLine)
         if (!ReferenceEquals(path, _source))
         {
             _source = path;
-            _vertices = Simplify(path, goldLine.MaxVertices);
+            _vertices = Compact(path, goldLine.MaxVertices);
             _uploaded = false;
         }
 
@@ -128,8 +128,11 @@ public sealed class GoldLinePath(IGoldLineService goldLine)
         return lo;
     }
 
-    private static List<PathSample> Simplify(IReadOnlyList<PathSample> samples, int maxVertices)
+    // The vertices the line needs: what is drawn, and what a saved PB stores.
+    public static List<PathSample> Compact(IReadOnlyList<PathSample> samples, int maxVertices = 4096)
     {
+        if (samples == null || samples.Count < 2) return samples == null ? null : new List<PathSample>(samples);
+
         float tolerance = Tolerance;
         while (true)
         {

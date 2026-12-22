@@ -35,7 +35,17 @@
                       VerticalAlignment="Center"
                       Margin="10,0,0,0"
                       IsChecked="{Binding ShowGoldLine}"
-                      ToolTip="Draws the gold attempt's path in game, growing at the pace it was run. Recorded for this session's attempts only.">
+                      ToolTipService.ShowDuration="30000">
+                <CheckBox.ToolTip>
+                    <StackPanel MaxWidth="340">
+                        <TextBlock TextWrapping="Wrap">
+                            Draws the gold run's path in game. During an attempt the line grows at the pace of the gold run.
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" FontWeight="Bold">
+                            Saved Segments: if a segment's PB was set before the line was recorded, nothing appears. Beat the PB once to record its line.
+                        </TextBlock>
+                    </StackPanel>
+                </CheckBox.ToolTip>
                 Gold line in game
             </CheckBox>
             <CheckBox x:Name="AlwaysOnTopCheckBox"

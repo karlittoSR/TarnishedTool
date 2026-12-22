@@ -536,6 +536,17 @@ public class LineComparisonViewModel : BaseViewModel
         return localTimes.Count == 0 ? 0 : localTimes.Min();
     }
 
+    // Path of the run behind GetCurrentBestMs, encoded for SavedLine.PbPath; null if
+    // that run has no recorded path.
+    public string GetCurrentBestPath()
+    {
+        var best = Attempts.Where(a => !a.IsReference).OrderBy(a => a.ResultMs).FirstOrDefault();
+        return EncodePath(best?.Path);
+    }
+
+    private static string EncodePath(IReadOnlyList<PathSample> path) =>
+        GoldPathCodec.Encode(GoldLinePath.Compact(path));
+
     // Marks a saved line as active so subsequent attempts update its PB live.
     // Used right after Save current, so a freshly saved line starts tracking
     // immediately (the first boss time attaches to it).
@@ -567,6 +578,10 @@ public class LineComparisonViewModel : BaseViewModel
                 var index = Attempts.IndexOf(pb);
                 if (index > 0) Attempts.Move(index, 0);
             }
+
+            // The saved PB's path drives the gold line; PBs saved before paths were
+            // recorded have none, so nothing is drawn until the PB is beaten.
+            pb.Path = _activeSavedLine.PbPathSamples;
         }
         else if (pb != null)
         {
@@ -763,6 +778,7 @@ public class LineComparisonViewModel : BaseViewModel
         if (removed.IsPersistentPb && _activeSavedLine != null)
         {
             _activeSavedLine.BestMs = 0;
+            _activeSavedLine.PbPath = null;
             UpdateTargetTimes();
             _savedLinesViewModel.Persist();
         }
@@ -798,7 +814,8 @@ public class LineComparisonViewModel : BaseViewModel
         var name = string.IsNullOrWhiteSpace(NextAttemptName) ? $"Attempt {number}" : NextAttemptName.Trim();
         if (name.Length > MaxNameLength) name = name.Substring(0, MaxNameLength);
 
-        Attempts.Add(new LineComparisonAttempt(number, name, result) { Path = TakeRecording() });
+        var attempt = new LineComparisonAttempt(number, name, result) { Path = TakeRecording() };
+        Attempts.Add(attempt);
 
         // Live PB: if a saved line is loaded and this attempt beats its stored
         // best, update it and persist. When this session started with a persistent
@@ -809,9 +826,11 @@ public class LineComparisonViewModel : BaseViewModel
             // After an explicit PB deletion there may already be session runs in
             // the table. Re-establish the PB from the fastest session run, not
             // blindly from the newest one.
-            _activeSavedLine.BestMs = _activeSavedLine.BestMs == 0
-                ? Attempts.Where(a => !a.IsProtected).Min(a => a.ResultMs)
-                : result;
+            var pbRun = _activeSavedLine.BestMs == 0
+                ? Attempts.Where(a => !a.IsProtected).OrderBy(a => a.ResultMs).First()
+                : attempt;
+            _activeSavedLine.BestMs = pbRun.ResultMs;
+            _activeSavedLine.PbPath = EncodePath(pbRun.Path);
             EnsureComparisonRows();
             UpdateTargetTimes();
             _savedLinesViewModel.Persist();

@@ -592,7 +592,9 @@ public class SavedLinesViewModel : BaseViewModel
         {
             // Capture the full character state (equipment + stats) alongside the
             // line so it can be restored on load.
-            Snapshot = _characterSnapshotService?.Capture()
+            Snapshot = _characterSnapshotService?.Capture(),
+            // The best run's path, so the gold line works after the tool restarts.
+            PbPath = _lineComparison.GetCurrentBestPath()
         };
         Lines.Add(line);
         _libraryEntries[line] = new SavedSegmentLibraryEntry
@@ -744,6 +746,7 @@ public class SavedLinesViewModel : BaseViewModel
                 {
                     uint sharedReference = line.BestMs > 0 ? line.BestMs : line.ReferenceMs;
                     line.BestMs = 0;
+                    line.PbPath = null; // their run's path belongs to their PB, which we do not keep
                     line.ReferenceMs = sharedReference;
                     if (sharedReference > 0) references++;
                 }

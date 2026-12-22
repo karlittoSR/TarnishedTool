@@ -387,6 +387,7 @@
         <Compile Include="Utilities\PatchManager.cs" />
         <Compile Include="Utilities\PositionUtils.cs" />
         <Compile Include="Utilities\GoldLinePath.cs" />
+        <Compile Include="Utilities\GoldPathCodec.cs" />
         <Compile Include="Utilities\SlopeTracker.cs" />
         <Compile Include="Utilities\DataLoader.cs" />
         <Compile Include="Utilities\ExeManager.cs" />

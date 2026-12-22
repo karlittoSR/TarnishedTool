@@ -1,5 +1,6 @@
 //
 
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Text.Json.Serialization;
 using TarnishedTool.Utilities;
@@ -87,6 +88,25 @@ public class SavedLine : INotifyPropertyChanged
     public string ReferenceText => _referenceMs > 0
         ? $"Ref {TimeFormatter.Mmssmmm(_referenceMs)}"
         : "";
+
+    // The PB run's path for the Segment Timer gold line (GoldPathCodec token). Null
+    // when the PB was set before paths were recorded: no line until a new PB.
+    private string _pbPath;
+    private IReadOnlyList<PathSample> _pbPathSamples;
+    public string PbPath
+    {
+        get => _pbPath;
+        set
+        {
+            if (_pbPath == value) return;
+            _pbPath = value;
+            _pbPathSamples = null;
+            Raise(nameof(PbPath));
+        }
+    }
+
+    [JsonIgnore]
+    public IReadOnlyList<PathSample> PbPathSamples => _pbPathSamples ??= GoldPathCodec.Decode(_pbPath);
 
     // Optional character state (equipment, stats, DLC blessings, resources) captured
     // when the segment was saved. Null for definition-only and legacy entries.
